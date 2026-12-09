@@ -429,7 +429,7 @@ class GestorCuestionarioTest {
         primeraBloque2.setRespuestaCandidato(new RespuestaCandidato(primeraBloque2, opcionElegida, AHORA.minusMinutes(2)));
 
         when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(7L, 1L)).thenReturn(Optional.of(cuestionario));
-        when(cuestionarioDAO.save(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CuestionarioIniciadoDTO resultado = gestorCuestionario.iniciarCuestionario(7L);
 
@@ -447,7 +447,7 @@ class GestorCuestionarioTest {
         assertThat(cuestionario.getFechaUltimoIngreso()).isEqualTo(AHORA);
         assertThat(cuestionario.getFechaInicio()).isEqualTo(inicioOriginal);
         verify(factorDAO, never()).findActivosConPreguntasByCompetenciaIdIn(anyCollection());
-        verify(cuestionarioDAO).save(cuestionario);
+        verify(cuestionarioDAO).saveAndFlush(cuestionario);
     }
 
     @Test
@@ -479,7 +479,7 @@ class GestorCuestionarioTest {
         cuestionario.setCantidadAccesos(1);
 
         when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(9L, 1L)).thenReturn(Optional.of(cuestionario));
-        when(cuestionarioDAO.save(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CuestionarioIniciadoDTO resultado = gestorCuestionario.iniciarCuestionario(9L);
 
@@ -840,7 +840,6 @@ class GestorCuestionarioTest {
 
         when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(30L, 1L)).thenReturn(Optional.of(cuestionario));
         when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(cuestionarioDAO.save(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // Primer acceso a las 15:00
         gestorCuestionario.iniciarCuestionario(30L);
