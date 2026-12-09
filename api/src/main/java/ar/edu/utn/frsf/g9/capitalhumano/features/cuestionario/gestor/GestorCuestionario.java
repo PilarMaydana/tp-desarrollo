@@ -64,7 +64,6 @@ import java.util.Set;
 public class GestorCuestionario {
 
     private static final Logger log = LoggerFactory.getLogger(GestorCuestionario.class);
-    private static final int PREGUNTAS_POR_FACTOR = 2;
 
     private final FactorDAO factorDAO;
     private final CuestionarioDAO cuestionarioDAO;
@@ -163,10 +162,11 @@ public class GestorCuestionario {
      * Inicia un cuestionario en estado {@link EstadoCuestionario#ACTIVO} o reingresa a uno
      * en estado {@link EstadoCuestionario#EN_PROCESO} (CU 026 - Pasos 2 a 4 y Flujo 1.C).
      *
-     * <p>Si el cuestionario ya tiene bloques generados (creados por CU 025), no sortea ni regenera
-     * las preguntas asignadas; únicamente registra {@code fechaInicio}, pasa a {@code EN_PROCESO}
-     * e incrementa {@code cantidadAccesos}. Si llegara en estado {@code ACTIVO} sin bloques
-     * generados, aplica el sorteo existente de 2 preguntas por factor válido y arma los bloques.</p>
+     * <p>Al aceptar las instrucciones sobre un cuestionario en estado {@code ACTIVO}, selecciona
+     * aleatoriamente por candidato {@code min(preguntasPorFactor, disponibles)} preguntas por cada
+     * factor activo evaluable, arma los bloques y los persiste junto con {@code fechaInicio},
+     * pasando el estado a {@code EN_PROCESO}. En reingresos ({@code EN_PROCESO}), conserva intactas
+     * las preguntas y bloques ya persistidos.</p>
      *
      * @param cuestionarioId identificador del cuestionario
      * @return DTO con el estado, tiempo restante, total de bloques y el primer bloque pendiente
@@ -480,13 +480,19 @@ public class GestorCuestionario {
     }
 
     /**
-     * Selecciona aleatoriamente 2 preguntas activas por cada factor activo (con al menos 2 preguntas activas)
-     * perteneciente a las competencias requeridas por el puesto, mezclando el resultado final.
+     * Selecciona aleatoriamente {@code min(preguntasPorFactor, disponibles)} preguntas activas por
+     * cada factor activo evaluable (con al menos 2 preguntas activas) perteneciente a las competencias
+     * requeridas por el puesto, mezclando el resultado final.
      *
      * @param puesto puesto a evaluar con sus características y competencias cargadas
      * @return lista mezclada de preguntas seleccionadas para conformar un cuestionario
      */
     public List<Pregunta> seleccionarPreguntas(Puesto puesto) {
+        int preguntasPorFactor = properties.getPreguntasPorFactor();
+        if (preguntasPorFactor < 2) {
+            throw new IllegalStateException("La cantidad de preguntas por factor debe ser como mínimo 2.");
+        }
+
         List<CaracteristicaPuesto> caracteristicas = puesto.getCaracteristicas();
         if (caracteristicas == null || caracteristicas.isEmpty()) {
             return List.of();
@@ -513,8 +519,10 @@ public class GestorCuestionario {
                     continue;
                 }
                 List<Pregunta> poolFactor = new ArrayList<>(factor.getPreguntasActivas());
+                poolFactor.sort(Comparator.comparing(Pregunta::getId, Comparator.nullsLast(Comparator.naturalOrder())));
                 Collections.shuffle(poolFactor, random);
-                seleccionadas.addAll(poolFactor.subList(0, PREGUNTAS_POR_FACTOR));
+                int cantidadAElegir = Math.min(preguntasPorFactor, poolFactor.size());
+                seleccionadas.addAll(poolFactor.subList(0, cantidadAElegir));
             }
         }
 
@@ -524,19 +532,18 @@ public class GestorCuestionario {
 
     /**
      * Construye un {@link Cuestionario} en estado {@link EstadoCuestionario#ACTIVO} con los parámetros
-     * de configuración compartidos de la evaluación y arma sus bloques con las preguntas seleccionadas.
+     * de configuración compartidos de la evaluación (puesto, competencias y factores implícitos en el puesto),
+     * sin elegir preguntas ni armar bloques aún (la selección aleatoria se ejecuta en CU 026 paso 3).
      *
      * @param evaluacion  evaluación padre
      * @param candidato   candidato al que se asigna el cuestionario
      * @param claveAcceso clave aleatoria de acceso de 8 caracteres
-     * @param preguntas   preguntas seleccionadas para el cuestionario
      * @param ahora       marca temporal consistente de creación
-     * @return cuestionario armado y listo para persistir
+     * @return cuestionario inicializado en estado {@code ACTIVO} listo para persistir
      */
     public Cuestionario construirCuestionario(Evaluacion evaluacion,
                                               Candidato candidato,
                                               String claveAcceso,
-                                              List<Pregunta> preguntas,
                                               LocalDateTime ahora) {
         Cuestionario cuestionario = new Cuestionario();
         cuestionario.setEvaluacion(evaluacion);
@@ -556,7 +563,6 @@ public class GestorCuestionario {
         cuestionario.setUltimoBloqueRespondido(null);
         cuestionario.setEliminado(false);
 
-        cuestionario.armarBloques(preguntas);
         return cuestionario;
     }
 

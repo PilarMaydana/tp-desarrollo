@@ -26,9 +26,10 @@ import java.util.Map;
 
 /**
  * Componente encargado de calcular los puntajes de un {@link Cuestionario} completado
- * según el algoritmo definido en las observaciones del CU 026:
+ * según el algoritmo definido en el CU 026:
  * <ul>
- *     <li>Por cada factor evaluado: suma de ponderaciones de las opciones elegidas dividido 2 ({@code totalFactor}).</li>
+ *     <li>Por cada factor evaluado: suma de ponderaciones de las opciones elegidas dividido la
+ *     cantidad de preguntas efectivamente asignadas a ese factor en el cuestionario ({@code totalFactor}).</li>
  *     <li>Por cada competencia evaluada: suma de {@code totalFactor} dividido la cantidad de factores evaluados ({@code totalCompetencia}).</li>
  *     <li>Puntaje obtenido global: promedio simple de los {@code totalCompetencia} (provisorio hasta definir en CU de reportes).</li>
  * </ul>
@@ -39,7 +40,6 @@ import java.util.Map;
 public class CalculadorResultadosCuestionario {
 
     private static final int ESCALA = 2;
-    private static final BigDecimal DIVISOR_FACTOR = BigDecimal.valueOf(2);
 
     /**
      * Calcula y construye la jerarquía completa {@link Resultado} -> {@link ResultadoCompetencia}
@@ -54,6 +54,7 @@ public class CalculadorResultadosCuestionario {
     public Resultado calcular(Cuestionario cuestionario, Puesto puesto, LocalDateTime fechaCalculo) {
         Map<Long, Factor> factoresPorId = new LinkedHashMap<>();
         Map<Long, BigDecimal> sumaPonderacionesPorFactor = new LinkedHashMap<>();
+        Map<Long, Integer> cantidadPreguntasPorFactor = new LinkedHashMap<>();
 
         List<BloqueCuestionario> bloques = cuestionario.getBloques().stream()
                 .sorted(Comparator.comparing(BloqueCuestionario::getNroBloque, Comparator.nullsLast(Comparator.naturalOrder())))
@@ -93,6 +94,7 @@ public class CalculadorResultadosCuestionario {
                 factoresPorId.putIfAbsent(factor.getId(), factor);
                 BigDecimal ponderacion = BigDecimal.valueOf(opcion.getPonderacion());
                 sumaPonderacionesPorFactor.merge(factor.getId(), ponderacion, BigDecimal::add);
+                cantidadPreguntasPorFactor.merge(factor.getId(), 1, Integer::sum);
             }
         }
 
@@ -109,7 +111,12 @@ public class CalculadorResultadosCuestionario {
             Long factorId = entry.getKey();
             Factor factor = entry.getValue();
             BigDecimal sumaFactor = sumaPonderacionesPorFactor.get(factorId);
-            BigDecimal totalFactor = sumaFactor.divide(DIVISOR_FACTOR, ESCALA, RoundingMode.HALF_UP);
+            int cantidadAsignadasFactor = cantidadPreguntasPorFactor.get(factorId);
+            BigDecimal totalFactor = sumaFactor.divide(
+                    BigDecimal.valueOf(cantidadAsignadasFactor),
+                    ESCALA,
+                    RoundingMode.HALF_UP
+            );
 
             ResultadoFactor resultadoFactor = new ResultadoFactor(factor, totalFactor);
             Competencia competencia = factor.getCompetencia();

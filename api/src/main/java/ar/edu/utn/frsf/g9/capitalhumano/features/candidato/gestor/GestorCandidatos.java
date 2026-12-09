@@ -22,7 +22,6 @@ import ar.edu.utn.frsf.g9.capitalhumano.features.evaluacion.dto.ValidacionCandid
 import ar.edu.utn.frsf.g9.capitalhumano.features.evaluacion.gestor.ConfiguracionEvaluacionProvider;
 import ar.edu.utn.frsf.g9.capitalhumano.features.evaluacion.gestor.ExportadorExcelEvaluacion;
 import ar.edu.utn.frsf.g9.capitalhumano.features.evaluacion.model.Evaluacion;
-import ar.edu.utn.frsf.g9.capitalhumano.features.pregunta.model.Pregunta;
 import ar.edu.utn.frsf.g9.capitalhumano.features.puesto.dao.PuestoDAO;
 import ar.edu.utn.frsf.g9.capitalhumano.features.puesto.model.CaracteristicaPuesto;
 import ar.edu.utn.frsf.g9.capitalhumano.features.puesto.model.Puesto;
@@ -253,7 +252,9 @@ public class GestorCandidatos {
 
     /**
      * Confirma y persiste atómicamente una evaluación junto con sus cuestionarios en estado
-     * {@link EstadoCuestionario#ACTIVO}, bloques y preguntas asignadas (CU 025 - Pasos 12 y 13).
+     * {@link EstadoCuestionario#ACTIVO}, fijando el modelo (puesto, competencias y factores)
+     * sin elegir preguntas aún; la selección aleatoria por candidato ocurre al iniciar el
+     * cuestionario en el CU 026 (CU 025 - Pasos 12 y 13).
      *
      * @param request puesto, candidatos y mapa opcional de claves previsualizadas
      * @return DTO de la evaluación creada y sus cuestionarios generados
@@ -291,12 +292,10 @@ public class GestorCandidatos {
 
         for (Candidato candidato : candidatos) {
             String claveAcceso = resolverClaveAcceso(candidato.getId(), clavesSugeridas);
-            List<Pregunta> preguntasSeleccionadas = gestorCuestionario.seleccionarPreguntas(puesto);
             Cuestionario cuestionario = gestorCuestionario.construirCuestionario(
                     evaluacion,
                     candidato,
                     claveAcceso,
-                    preguntasSeleccionadas,
                     ahora
             );
             evaluacion.addCuestionario(cuestionario);

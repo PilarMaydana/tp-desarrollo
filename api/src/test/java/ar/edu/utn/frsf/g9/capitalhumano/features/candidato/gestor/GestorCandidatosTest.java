@@ -234,10 +234,10 @@ class GestorCandidatosTest {
     }
 
     @Test
-    @DisplayName("Flujo principal (Paso 13): evaluarCandidatos crea Evaluación y Cuestionarios ACTIVOS con bloques y 2 preguntas por factor")
+    @DisplayName("Flujo principal (Paso 13): evaluarCandidatos crea Evaluación y Cuestionarios ACTIVOS fijando el modelo sin elegir preguntas aún")
     void evaluarCandidatos_flujoPrincipal_persisteAtomicamente() {
         Puesto puesto = construirPuestoValidoConFactores();
-        List<Factor> factores = construirFactoresValidosParaPuesto(puesto); // 3 factores válidos -> 6 preguntas -> 2 bloques (5 + 1)
+        List<Factor> factores = construirFactoresValidosParaPuesto(puesto);
         Candidato ana = new Candidato(4L, "4", TipoDocumento.DNI, "30456789", "FERNÁNDEZ", "ANA", "ana@example.com");
         Candidato lucas = new Candidato(5L, "5", TipoDocumento.DNI, "32987654", "MARTÍNEZ", "LUCAS", "lucas@example.com");
 
@@ -280,18 +280,16 @@ class GestorCandidatosTest {
             assertThat(q.getFechaFinalizacion()).isNull();
             assertThat(q.getTiempoMaximoMinutos()).isEqualTo(60);
             assertThat(q.getCantidadPreguntasPorBloque()).isEqualTo(5);
-            assertThat(q.getBloques()).hasSize(2);
-            assertThat(q.getBloques().get(0).getPreguntasAsignadas()).hasSize(3);
-            assertThat(q.getBloques().get(1).getPreguntasAsignadas()).hasSize(3);
-            assertThat(q.getTotalPreguntasAsignadas()).isEqualTo(6);
+            assertThat(q.getBloques()).isEmpty();
+            assertThat(q.getTotalPreguntasAsignadas()).isZero();
             assertThat(generadorClaveAcceso.esValida(q.getClaveAcceso())).isTrue();
         }
 
         assertThat(creada.evaluacionId()).isEqualTo(99L);
         assertThat(creada.cuestionarios().get(0).claveAcceso()).isEqualTo("A7K9M2P4");
         assertThat(creada.cuestionarios().get(0).estado()).isEqualTo(EstadoCuestionario.ACTIVO);
-        assertThat(creada.cuestionarios().get(0).cantidadBloques()).isEqualTo(2);
-        assertThat(creada.cuestionarios().get(0).cantidadPreguntas()).isEqualTo(6);
+        assertThat(creada.cuestionarios().get(0).cantidadBloques()).isZero();
+        assertThat(creada.cuestionarios().get(0).cantidadPreguntas()).isZero();
     }
 
     @Test
