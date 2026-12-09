@@ -3,6 +3,10 @@ package ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario;
 import ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.dao.CuestionarioDAO;
 import ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.dao.ResultadoDAO;
 import ar.edu.utn.frsf.g9.capitalhumano.features.evaluacion.dao.EvaluacionDAO;
+import ar.edu.utn.frsf.g9.capitalhumano.features.factor.dao.FactorDAO;
+import ar.edu.utn.frsf.g9.capitalhumano.features.factor.model.Factor;
+import ar.edu.utn.frsf.g9.capitalhumano.features.pregunta.model.OpcionRespuesta;
+import ar.edu.utn.frsf.g9.capitalhumano.features.pregunta.model.Pregunta;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.Filter;
@@ -65,6 +69,9 @@ class CuestionarioJwtFlowIntegrationTest {
 
     @Autowired
     private ResultadoDAO resultadoDAO;
+
+    @Autowired
+    private FactorDAO factorDAO;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -187,5 +194,114 @@ class CuestionarioJwtFlowIntegrationTest {
                 }
             });
         }
+    }
+
+    @Test
+    @DisplayName("Seed y flujo CU 25 -> CU 26: factores con 6, 2 y 1 preguntas (ponderaciones suman 10) y reingreso idéntico en H2")
+    void seedYCuestionariosPorCandidato_seleccionEnCU26YReingresoIdentico() throws Exception {
+        // 1. Verificar estructura del seed en H2
+        transactionTemplate.executeWithoutResult(status -> {
+            List<Factor> factores = factorDAO.findActivosConPreguntasByCompetenciaIdIn(List.of(1L, 2L, 3L, 4L, 5L));
+            Map<String, Integer> conteoPorCodigo = new LinkedHashMap<>();
+            for (Factor f : factores) {
+                List<Pregunta> activas = f.getPreguntasActivas();
+                conteoPorCodigo.put(f.getCodigo(), activas.size());
+                for (Pregunta p : activas) {
+                    assertThat(p.getOpciones()).hasSizeGreaterThanOrEqualTo(2);
+                    double suma = p.getOpciones().stream()
+                            .mapToDouble(OpcionRespuesta::getPonderacion)
+                            .sum();
+                    assertThat(suma).isEqualTo(10.0);
+                }
+            }
+            assertThat(conteoPorCodigo.get("FAC-01")).isGreaterThanOrEqualTo(6);
+            assertThat(conteoPorCodigo.get("FAC-02")).isGreaterThanOrEqualTo(6);
+            assertThat(conteoPorCodigo.get("FAC-03")).isGreaterThanOrEqualTo(6);
+            assertThat(conteoPorCodigo.get("FAC-04")).isGreaterThanOrEqualTo(6);
+            assertThat(conteoPorCodigo.get("FAC-06")).isGreaterThanOrEqualTo(6);
+            assertThat(conteoPorCodigo.get("FAC-07")).isEqualTo(2);
+            assertThat(conteoPorCodigo.get("FAC-05")).isEqualTo(1);
+            assertThat(conteoPorCodigo.get("FAC-08")).isEqualTo(1);
+        });
+
+        // 2. CU 25: generar evaluación para 2 candidatos (4 y 5) en puesto 1 sin elegir preguntas aún
+        Long evaluacionId = null;
+        try {
+            MvcResult evalResult = mockMvc.perform(post("/api/evaluaciones")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "puestoId": 1,
+                                      "candidatoIds": [4, 5]
+                                    }
+                                    """))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.cuestionarios[0].cantidadBloques").value(0))
+                    .andExpect(jsonPath("$.cuestionarios[0].cantidadPreguntas").value(0))
+                    .andExpect(jsonPath("$.cuestionarios[1].cantidadBloques").value(0))
+                    .andExpect(jsonPath("$.cuestionarios[1].cantidadPreguntas").value(0))
+                    .andReturn();
+
+            JsonNode evalJson = objectMapper.readTree(evalResult.getResponse().getContentAsString());
+            evaluacionId = evalJson.get("evaluacionId").asLong();
+
+            JsonNode q4Node = evalJson.get("cuestionarios").get(0);
+            Long q4Id = q4Node.get("cuestionarioId").asLong();
+            String clave4 = q4Node.get("claveAcceso").asText();
+
+            JsonNode q5Node = evalJson.get("cuestionarios").get(1);
+            Long q5Id = q5Node.get("cuestionarioId").asLong();
+            String clave5 = q5Node.get("claveAcceso").asText();
+
+            String token4 = autenticarCandidato("DNI", "30456789", clave4);
+            String token5 = autenticarCandidato("DNI", "32987654", clave5);
+
+            // 3. Candidato 4 inicia (CU 26 paso 3) y reingresa (1.C): debe obtener exactamente las mismas preguntas
+            MvcResult init4Primera = mockMvc.perform(post("/api/cuestionarios/{id}/iniciar", q4Id)
+                            .header("Authorization", "Bearer " + token4))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.estado").value("EN_PROCESO"))
+                    .andReturn();
+
+            MvcResult init4Reingreso = mockMvc.perform(post("/api/cuestionarios/{id}/iniciar", q4Id)
+                            .header("Authorization", "Bearer " + token4))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.estado").value("EN_PROCESO"))
+                    .andReturn();
+
+            JsonNode bloquePrimera = objectMapper.readTree(init4Primera.getResponse().getContentAsString()).get("bloqueActual");
+            JsonNode bloqueReingreso = objectMapper.readTree(init4Reingreso.getResponse().getContentAsString()).get("bloqueActual");
+            assertThat(bloqueReingreso).isEqualTo(bloquePrimera);
+
+            // 4. Candidato 5 inicia su propio cuestionario independientemente
+            mockMvc.perform(post("/api/cuestionarios/{id}/iniciar", q5Id)
+                            .header("Authorization", "Bearer " + token5))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.estado").value("EN_PROCESO"))
+                    .andExpect(jsonPath("$.totalBloques").value(2));
+        } finally {
+            Long finalEvaluacionId = evaluacionId;
+            transactionTemplate.executeWithoutResult(status -> {
+                if (finalEvaluacionId != null) {
+                    evaluacionDAO.findById(finalEvaluacionId).ifPresent(e -> {
+                        evaluacionDAO.delete(e);
+                        evaluacionDAO.flush();
+                    });
+                }
+            });
+        }
+    }
+
+    private String autenticarCandidato(String tipoDoc, String nroDoc, String clave) throws Exception {
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/candidato")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "tipoDocumento", tipoDoc,
+                                "numeroDocumento", nroDoc,
+                                "clave", clave
+                        ))))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(loginResult.getResponse().getContentAsString()).get("token").asText();
     }
 }
