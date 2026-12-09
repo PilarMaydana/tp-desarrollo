@@ -146,7 +146,7 @@ public class EvaluacionController {
     @PostMapping
     @Operation(
             summary = "Confirmar y crear evaluación",
-            description = "Re-valida atómicamente puesto y candidatos, genera cuestionarios en estado ACTIVO con sus bloques y preguntas asignadas, y persiste la evaluación (CU 025 - Pasos 12 y 13)."
+            description = "Re-valida atómicamente puesto y candidatos, genera cuestionarios en estado ACTIVO fijando el modelo de evaluación (sin elegir preguntas aún; la selección aleatoria por candidato ocurre al iniciar el cuestionario en CU 026) y persiste la evaluación (CU 025 - Pasos 12 y 13)."
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Evaluación y cuestionarios creados exitosamente"),
