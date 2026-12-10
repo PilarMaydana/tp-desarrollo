@@ -25,7 +25,7 @@ class ImportarCandidatosIntegrationTest {
     private CandidatoImportRepository candidatoImportRepository;
 
     @Test
-    @DisplayName("Integración H2 (seed 1..7): actualiza candidato existente conservando nro '1' y asigna '8' y '9' a nuevos")
+    @DisplayName("Integración H2 (seed 1..17): actualiza candidato existente conservando nro '1' y asigna '18' y '19' a nuevos")
     void importarCandidatos_sobreSeedH2_actualizaExistenteYAsignaMaxMasUno() {
         String csvContent = "Apellido;Nombre;Nro documento;Tipo documento;Fecha de nacimiento;Género;Nacionalidad;Email;Escolaridad;Eliminado\n"
                 + "PÉREZ ACTUALIZADO;JUAN;12.345.678;DNI;1990-05-14;H;ARGENTINA;juan.nuevo@example.com;UNIVERSITARIO;False\n"
@@ -47,12 +47,12 @@ class ImportarCandidatosIntegrationTest {
         assertThat(actualizado.getEmail()).isEqualTo("juan.nuevo@example.com");
         assertThat(actualizado.getNroDocumento()).isEqualTo("12345678");
 
-        Candidato nuevo8 = candidatoImportRepository.findByNroCandidato("8").orElseThrow();
-        assertThat(nuevo8.getApellido()).isEqualTo("CASTRO");
-        assertThat(nuevo8.getNroDocumento()).isEqualTo("42111222");
+        Candidato nuevo18 = candidatoImportRepository.findByNroCandidato("18").orElseThrow();
+        assertThat(nuevo18.getApellido()).isEqualTo("CASTRO");
+        assertThat(nuevo18.getNroDocumento()).isEqualTo("42111222");
 
-        Candidato nuevo9 = candidatoImportRepository.findByNroCandidato("9").orElseThrow();
-        assertThat(nuevo9.getApellido()).isEqualTo("MORALES");
-        assertThat(nuevo9.getNroDocumento()).isEqualTo("AB998877");
+        Candidato nuevo19 = candidatoImportRepository.findByNroCandidato("19").orElseThrow();
+        assertThat(nuevo19.getApellido()).isEqualTo("MORALES");
+        assertThat(nuevo19.getNroDocumento()).isEqualTo("AB998877");
     }
 }

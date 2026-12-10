@@ -207,18 +207,18 @@ INSERT INTO caracteristica_puesto (puesto_id, competencia_id, ponderacion_requer
     (5, 5, 8.5),
     (5, 2, 7.0);
 
--- Candidatos nuevos del CU 28 (IDs 8..17; nro_candidato no numérico para no alterar MAX+1 de CU 006)
+-- Candidatos nuevos del CU 28 (IDs 8..17; nro_candidato entero secuencial 8..17)
 INSERT INTO candidato (nro_candidato, tipo_documento, nro_documento, apellido, nombre, email, eliminado) VALUES
-    ('CU28-01', 'DNI', '35100001', 'ALVAREZ', 'VALENTINA', 'valentina.alvarez@example.com', FALSE),
-    ('CU28-02', 'DNI', '35100002', 'BENITEZ', 'MARTIN', 'martin.benitez@example.com', FALSE),
-    ('CU28-03', 'DNI', '35100003', 'CASTRO', 'JULIAN', 'julian.castro@example.com', FALSE),
-    ('CU28-04', 'DNI', '35100004', 'DIAZ', 'CAMILA', 'camila.diaz@example.com', FALSE),
-    ('CU28-05', 'DNI', '35100005', 'ESPINOZA', 'TOMAS', 'tomas.espinoza@example.com', FALSE),
-    ('CU28-06', 'LE', '24100006', 'FLORES', 'PAULA', 'paula.flores@example.com', FALSE),
-    ('CU28-07', 'DNI', '35100007', 'GARCIA', 'NICOLAS', 'nicolas.garcia@example.com', FALSE),
-    ('CU28-08', 'PP', 'AR800008', 'HERRERA', 'FLORENCIA', 'florencia.herrera@example.com', FALSE),
-    ('CU28-09', 'DNI', '35100009', 'IBARRA', 'MATEO', 'mateo.ibarra@example.com', FALSE),
-    ('CU28-10', 'DNI', '35100010', 'JUAREZ', 'AGUSTINA', 'agustina.juarez@example.com', FALSE);
+    ('8',  'DNI', '35100001', 'ALVAREZ', 'VALENTINA', 'valentina.alvarez@example.com', FALSE),
+    ('9',  'DNI', '35100002', 'BENITEZ', 'MARTIN', 'martin.benitez@example.com', FALSE),
+    ('10', 'DNI', '35100003', 'CASTRO', 'JULIAN', 'julian.castro@example.com', FALSE),
+    ('11', 'DNI', '35100004', 'DIAZ', 'CAMILA', 'camila.diaz@example.com', FALSE),
+    ('12', 'DNI', '35100005', 'ESPINOZA', 'TOMAS', 'tomas.espinoza@example.com', FALSE),
+    ('13', 'LE',  '24100006', 'FLORES', 'PAULA', 'paula.flores@example.com', FALSE),
+    ('14', 'DNI', '35100007', 'GARCIA', 'NICOLAS', 'nicolas.garcia@example.com', FALSE),
+    ('15', 'PP',  'AR800008', 'HERRERA', 'FLORENCIA', 'florencia.herrera@example.com', FALSE),
+    ('16', 'DNI', '35100009', 'IBARRA', 'MATEO', 'mateo.ibarra@example.com', FALSE),
+    ('17', 'DNI', '35100010', 'JUAREZ', 'AGUSTINA', 'agustina.juarez@example.com', FALSE);
 
 -- Evaluaciones del Puesto A (IDs 3 y 4):
 --   Evaluación 3 (más antigua): todos sus cuestionarios COMPLETO (3 de 3 -> evaluación completa).
