@@ -1,0 +1,22 @@
+package capitalhumano.shared.security;
+
+/**
+ * Interfaz que provee acceso al contexto de seguridad y al usuario actualmente autenticado.
+ */
+public interface ContextoSeguridad {
+
+    /**
+     * Obtiene el identificador del usuario actualmente autenticado en el sistema.
+     *
+     * @return ID numérico del usuario actual
+     */
+    Long getUsuarioActualId();
+
+    /**
+     * Obtiene el identificador del candidato actualmente autenticado en el sistema.
+     *
+     * @return ID numérico del candidato actual
+     */
+    Long obtenerCandidatoActual();
+}
+

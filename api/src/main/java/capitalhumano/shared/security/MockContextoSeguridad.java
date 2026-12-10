@@ -1,0 +1,25 @@
+package capitalhumano.shared.security;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * Implementación mock del {@link ContextoSeguridad} para desarrollo y pruebas.
+ * Retorna de forma predeterminada el ID 1 correspondiente a un Consultor genérico.
+ *
+ * <p><b>TODO:</b> Reemplazar por la implementación real conectada a Spring Security / LDAP al desarrollar el CU 001.</p>
+ */
+@Component
+public class MockContextoSeguridad implements ContextoSeguridad {
+
+    @Override
+    public Long getUsuarioActualId() {
+        return 1L;
+    }
+
+    @Override
+    public Long obtenerCandidatoActual() {
+        // TODO CU 01: obtener el ID del candidato desde el principal autenticado
+        return 1L;
+    }
+}
+
