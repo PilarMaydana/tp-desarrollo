@@ -61,7 +61,7 @@ export const ModalConfirmacionExito: React.FC<ModalConfirmacionExitoProps> = ({
         <div className="grid grid-cols-2 gap-3 w-full pt-2">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={onConfirmarNo}
             className="w-full text-base font-semibold"
           >

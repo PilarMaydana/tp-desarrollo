@@ -76,7 +76,7 @@ export const ModalExportarExcel: React.FC<ModalExportarExcelProps> = ({
         <div className="grid grid-cols-2 gap-3 w-full pt-2">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             disabled={isExporting}
             onClick={onRechazarNo}
             className="w-full font-semibold"

@@ -99,7 +99,7 @@ const WeightInput: React.FC<WeightInputProps> = ({ weight, onChange }) => {
       value={inputValue}
       onChange={handleChange}
       onBlur={handleBlur}
-      className="w-20 h-9 px-2 text-center text-sm font-bold text-[#3F2581] bg-[#F4F0FF] border-2 border-[#3F2581] rounded-lg outline-none focus:ring-2 focus:ring-[#896ECB]"
+      className="w-20 h-9 px-2 text-center text-sm font-bold text-[#3F2581] bg-transparent border-2 border-[#3F2581] rounded-lg outline-none focus:ring-2 focus:ring-[#896ECB]"
     />
   );
 };
@@ -153,6 +153,14 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
     );
   };
 
+  const handleToggleSelectAllSelected = (checked: boolean) => {
+    if (checked) {
+      setCheckedSelectedIds(selectedItems.map((i) => i.id));
+    } else {
+      setCheckedSelectedIds([]);
+    }
+  };
+
   const handleAdd = () => {
     if (checkedAvailableIds.length === 0) return;
     const itemsToAdd: TransferItem[] = unselectedAvailable
@@ -186,11 +194,15 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
     unselectedAvailable.length > 0 &&
     unselectedAvailable.every((i) => checkedAvailableIds.includes(i.id));
 
+  const allSelectedChecked =
+    selectedItems.length > 0 &&
+    selectedItems.every((i) => checkedSelectedIds.includes(i.id));
+
   return (
     <div className={`grid grid-cols-1 lg:grid-cols-2 gap-6 w-full ${className}`}>
       {/* PANEL IZQUIERDO: DISPONIBLES */}
-      <div className="flex flex-col bg-[#F4F0FF] rounded-2xl border-2 border-[#D0BCFF] p-5 shadow-xs">
-        <div className="flex items-center justify-between pb-3 border-b border-[#D0BCFF]/60 mb-3">
+      <div className="flex flex-col bg-transparent rounded-2xl border-2 border-[#D0BCFF] overflow-hidden shadow-xs">
+        <div className="flex items-center justify-between px-5 py-4 bg-[#F4F0FF] border-b border-[#D0BCFF]">
           <h3 className="text-lg font-bold text-[#3F2581]">{availableTitle}</h3>
           {unselectedAvailable.length > 0 && (
             <div className="flex items-center">
@@ -204,7 +216,7 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
         </div>
 
         {/* Lista scrollable de disponibles */}
-        <div className="flex-1 overflow-y-auto max-h-[360px] min-h-[220px] pr-2 space-y-2">
+        <div className="flex-1 overflow-y-auto max-h-[360px] min-h-[220px] p-5 space-y-2">
           {unselectedAvailable.length === 0 ? (
             <div className="flex items-center justify-center h-full py-12 text-[#757575] text-sm">
               Todas las opciones han sido seleccionadas
@@ -218,8 +230,8 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
                   onClick={() => handleToggleAvailable(item.id)}
                   className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
                     isChecked
-                      ? 'bg-[#EADDFF] border-[#3F2581]'
-                      : 'bg-white border-[#E0E0E0] hover:border-[#BDBEE0]'
+                      ? 'bg-[#F4F0FF] border-[#3F2581]'
+                      : 'bg-transparent border-[#D0BCFF] hover:border-[#896ECB]'
                   }`}
                 >
                   <Checkbox
@@ -239,10 +251,10 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
         </div>
 
         {/* Pie del panel izquierdo: Botón Agregar */}
-        <div className="pt-4 border-t border-[#D0BCFF]/60 mt-3 flex justify-end">
+        <div className="px-5 py-4 border-t border-[#D0BCFF]/60 flex justify-end">
           <Button
             type="button"
-            variant="secondary-soft"
+            variant="primary"
             onClick={handleAdd}
             disabled={checkedAvailableIds.length === 0}
             leftIcon="plus"
@@ -253,18 +265,22 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
       </div>
 
       {/* PANEL DERECHO: SELECCIONADOS */}
-      <div className="flex flex-col bg-[#F4F0FF] rounded-2xl border-2 border-[#D0BCFF] p-5 shadow-xs">
-        <div className="flex items-center justify-between pb-3 border-b border-[#D0BCFF]/60 mb-3">
+      <div className="flex flex-col bg-transparent rounded-2xl border-2 border-[#D0BCFF] overflow-hidden shadow-xs">
+        <div className="flex items-center justify-between px-5 py-4 bg-[#F4F0FF] border-b border-[#D0BCFF]">
           <h3 className="text-lg font-bold text-[#3F2581]">{selectedTitle}</h3>
-          {withWeights && selectedItems.length > 0 && (
-            <span className="text-xs font-semibold text-[#3F2581] bg-[#EADDFF] px-2.5 py-1 rounded-full">
-              Ponderaciones (0-10)
-            </span>
+          {selectedItems.length > 0 && (
+            <div className="flex items-center">
+              <Checkbox
+                checked={allSelectedChecked}
+                onChange={handleToggleSelectAllSelected}
+                label={<span className="text-xs text-[#3F2581] font-semibold">Seleccionar todos</span>}
+              />
+            </div>
           )}
         </div>
 
         {/* Lista scrollable de seleccionados */}
-        <div className="flex-1 overflow-y-auto max-h-[360px] min-h-[220px] pr-2 space-y-2">
+        <div className="flex-1 overflow-y-auto max-h-[360px] min-h-[220px] p-5 space-y-2">
           {selectedItems.length === 0 ? (
             <EmptyState
               icon="help_outline"
@@ -279,8 +295,8 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
                   key={item.id}
                   className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all ${
                     isChecked
-                      ? 'bg-[#EADDFF] border-[#3F2581]'
-                      : 'bg-white border-[#E0E0E0]'
+                      ? 'bg-[#F4F0FF] border-[#3F2581]'
+                      : 'bg-transparent border-[#D0BCFF]'
                   }`}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -321,10 +337,10 @@ export const DualTransferList: React.FC<DualTransferListProps> = ({
         </div>
 
         {/* Pie del panel derecho: Botón Quitar */}
-        <div className="pt-4 border-t border-[#D0BCFF]/60 mt-3 flex justify-end">
+        <div className="px-5 py-4 border-t border-[#D0BCFF]/60 flex justify-end">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={handleRemove}
             disabled={checkedSelectedIds.length === 0}
             leftIcon="trash"

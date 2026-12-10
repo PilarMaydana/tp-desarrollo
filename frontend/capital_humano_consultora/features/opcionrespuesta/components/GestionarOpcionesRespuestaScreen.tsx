@@ -2,6 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { NotchedField } from '@/components/molecules/NotchedField';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { DataTable, Column } from '@/components/organisms/DataTable';
@@ -72,16 +74,13 @@ export const GestionarOpcionesRespuestaScreen: React.FC<
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12">
       {/* Migas de pan */}
-      <nav
-        aria-label="Migas de pan"
-        className="flex items-center gap-2 text-sm text-[#757575] font-medium"
-      >
-        <span>Gestión Consultor</span>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">
-          Opciones de Respuestas
-        </span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Configurar evaluación' },
+          { label: 'Opciones de respuesta' },
+        ]}
+      />
 
       {/* Card principal */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-8 md:p-10 flex flex-col gap-6">
@@ -203,7 +202,7 @@ export const GestionarOpcionesRespuestaScreen: React.FC<
           <div>
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={handleSalir}
             >
               Salir
@@ -216,7 +215,7 @@ export const GestionarOpcionesRespuestaScreen: React.FC<
             <div title="Próximamente">
               <Button
                 type="button"
-                variant="secondary-soft"
+                variant="ghost"
                 disabled={true}
                 leftIcon="trash"
               >

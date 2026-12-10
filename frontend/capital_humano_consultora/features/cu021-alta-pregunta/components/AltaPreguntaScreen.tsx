@@ -2,6 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { NotchedField } from '@/components/molecules/NotchedField';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Input } from '@/components/ui/Input';
 import { Select, SelectOption } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
@@ -94,12 +96,15 @@ export const AltaPreguntaScreen: React.FC<AltaPreguntaScreenProps> = ({
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12">
-      {/* Breadcrumb idéntico al sistema de navegación */}
-      <nav aria-label="Migas de pan" className="flex items-center gap-2 text-sm text-[#757575] font-medium">
-        <span>Gestión de Preguntas</span>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">Dar de alta Pregunta</span>
-      </nav>
+      {/* Migas de pan */}
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Configurar evaluación' },
+          { label: 'Preguntas', href: ROUTES.CONSULTOR.PREGUNTAS },
+          { label: 'Dar de alta Pregunta' },
+        ]}
+      />
 
       {/* Card principal */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-10 md:p-12">
@@ -301,7 +306,7 @@ export const AltaPreguntaScreen: React.FC<AltaPreguntaScreenProps> = ({
           <div className="flex items-center justify-end gap-3 pt-6 border-t border-gray-100 mt-2">
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={handleCancelar}
               disabled={isSubmitting}
               size="md"

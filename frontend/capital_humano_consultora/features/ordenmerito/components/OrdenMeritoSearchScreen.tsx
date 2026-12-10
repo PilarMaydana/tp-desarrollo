@@ -3,6 +3,8 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { NotchedField } from '@/components/molecules/NotchedField';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -137,16 +139,12 @@ export const OrdenMeritoSearchScreen: React.FC<OrdenMeritoSearchScreenProps> = (
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12">
       {/* Migas de pan */}
-      <nav
-        aria-label="Migas de pan"
-        className="flex items-center gap-2 text-sm text-[#757575] font-medium"
-      >
-        <span>Gestión Consultor</span>
-        <span className="text-[#9E9E9E]" aria-hidden="true">
-          &gt;
-        </span>
-        <span className="font-semibold text-[#3F2581]">Orden de Méritos</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Orden de Méritos' },
+        ]}
+      />
 
       {/* Card principal */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-8 md:p-10 flex flex-col gap-6">
@@ -356,7 +354,7 @@ export const OrdenMeritoSearchScreen: React.FC<OrdenMeritoSearchScreenProps> = (
         <ActionToolbar align="left" className="mt-4">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={handleCancelar}
             disabled={isLoading || loadingPuestoId !== null}
           >

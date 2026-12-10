@@ -205,7 +205,7 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
               footerAction={
                 <Button
                   type="button"
-                  variant="secondary-soft"
+                  variant="primary"
                   size="sm"
                   leftIcon="plus"
                   onClick={onAgregar}
@@ -262,7 +262,7 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
           footerAction={
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               size="sm"
               leftIcon="trash"
               onClick={onQuitar}

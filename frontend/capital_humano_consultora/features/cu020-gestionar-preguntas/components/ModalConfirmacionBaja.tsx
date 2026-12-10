@@ -74,7 +74,7 @@ export const ModalConfirmacionBaja: React.FC<ModalConfirmacionBajaProps> = ({
           <Button
             ref={cancelarButtonRef}
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={onCancelar}
             disabled={isSubmitting}
             className="w-full text-base font-semibold"

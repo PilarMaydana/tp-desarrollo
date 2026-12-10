@@ -150,7 +150,7 @@ export const EstadoCuestionarioScreen: React.FC<EstadoCuestionarioScreenProps> =
         <div className="pt-2">
           <Button
             type="button"
-            variant="primary"
+            variant="ghost"
             onClick={onSalir}
             className="focus-visible:ring-2 focus-visible:ring-[#3F2581] focus-visible:ring-offset-2"
           >
@@ -184,7 +184,7 @@ export const EstadoCuestionarioScreen: React.FC<EstadoCuestionarioScreenProps> =
       <div className="pt-2">
         <Button
           type="button"
-          variant="primary"
+          variant="ghost"
           onClick={onSalir}
           className="focus-visible:ring-2 focus-visible:ring-[#3F2581] focus-visible:ring-offset-2"
         >

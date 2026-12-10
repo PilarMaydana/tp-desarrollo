@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { NotchedField } from '@/components/molecules/NotchedField';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { ActionToolbar } from '@/components/organisms/ActionToolbar';
@@ -48,23 +50,15 @@ export const AltaOpcionRespuestaForm: React.FC<AltaOpcionRespuestaFormProps> = (
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12">
-      {/* Migas de pan cohesivas con el resto del sistema */}
-      <nav
-        aria-label="Migas de pan"
-        className="flex items-center gap-2 text-sm text-[#757575] font-medium"
-      >
-        <button
-          type="button"
-          onClick={handleCancel}
-          className="hover:text-[#3F2581] transition-colors cursor-pointer"
-        >
-          Opciones de Respuesta
-        </button>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">
-          Dar de alta Opción de Respuesta
-        </span>
-      </nav>
+      {/* Migas de pan */}
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Configurar evaluación' },
+          { label: 'Opciones de respuesta', onClick: handleCancel },
+          { label: 'Dar de alta Opción de Respuesta' },
+        ]}
+      />
 
       {/* Card principal con fondo blanco uniforme para los campos NotchedField */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-10 md:p-12 flex flex-col gap-8">
@@ -166,12 +160,12 @@ export const AltaOpcionRespuestaForm: React.FC<AltaOpcionRespuestaFormProps> = (
 
               <Button
                 type="button"
-                variant="outline"
+                variant="primary"
                 size="sm"
                 leftIcon="plus"
                 onClick={handleAddItem}
                 disabled={isSubmitting}
-                className="font-semibold text-[#3F2581] bg-[#F4F0FF] hover:bg-[#EADDFF] border border-[#D0BCFF] shadow-2xs whitespace-nowrap px-4 h-10 self-start sm:self-auto"
+                className="font-semibold whitespace-nowrap px-4 h-10 self-start sm:self-auto"
               >
                 Agregar opción
               </Button>
@@ -293,7 +287,7 @@ export const AltaOpcionRespuestaForm: React.FC<AltaOpcionRespuestaFormProps> = (
           <ActionToolbar align="right">
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={handleCancel}
               disabled={isSubmitting}
             >
@@ -335,7 +329,7 @@ export const AltaOpcionRespuestaForm: React.FC<AltaOpcionRespuestaFormProps> = (
             <div className="flex items-center justify-end gap-3">
               <Button
                 type="button"
-                variant="secondary"
+                variant="ghost"
                 onClick={handleFinish}
               >
                 No

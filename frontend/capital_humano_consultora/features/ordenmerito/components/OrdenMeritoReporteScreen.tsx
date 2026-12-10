@@ -3,6 +3,8 @@
 import React, { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Icon } from '@/components/ui/Icon';
 import { AlertaErrores } from '@/features/cu021-alta-pregunta';
 import { useReporteOrdenMerito } from '../hooks/useReporteOrdenMerito';
@@ -55,32 +57,20 @@ export const OrdenMeritoReporteScreen: React.FC<
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12 print:max-w-none print:pb-0 print:gap-2">
       {/* Migas de pan (se ocultan al imprimir) */}
-      <nav
-        aria-label="Migas de pan"
-        className="flex items-center gap-2 text-sm text-[#757575] font-medium print:hidden"
-      >
-        <span>Gestión Consultor</span>
-        <span className="text-[#9E9E9E]" aria-hidden="true">
-          &gt;
-        </span>
-        <button
-          type="button"
-          onClick={handleVolver}
-          className="hover:text-[#3F2581] transition-colors cursor-pointer"
-        >
-          Orden de Méritos
-        </button>
-        <span className="text-[#9E9E9E]" aria-hidden="true">
-          &gt;
-        </span>
-        <span className="font-semibold text-[#3F2581]">Reporte</span>
-      </nav>
+      <Breadcrumbs
+        className="print:hidden"
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Orden de Méritos', onClick: handleVolver },
+          { label: 'Reporte' },
+        ]}
+      />
 
       {/* Barra superior de acciones fuera del reporte impreso */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-[#D0BCFF] px-5 py-3.5 shadow-xs print:hidden">
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           leftIcon="arrow_back"
           onClick={handleVolver}
         >
@@ -144,7 +134,7 @@ export const OrdenMeritoReporteScreen: React.FC<
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               leftIcon="arrow_back"
               onClick={handleVolver}
             >
