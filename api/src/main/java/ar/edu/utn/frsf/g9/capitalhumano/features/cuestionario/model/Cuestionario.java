@@ -18,8 +18,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
+import jakarta.persistence.PostLoad;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +53,9 @@ public class Cuestionario extends EntidadAuditable {
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", length = 20, nullable = false)
     private EstadoCuestionario estado;
+
+    @Transient
+    private ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.model.estado.EstadoCuestionario estadoActual;
 
     @Column(name = "clave_acceso", length = 8, nullable = false)
     private String claveAcceso;
@@ -94,12 +100,115 @@ public class Cuestionario extends EntidadAuditable {
     public Cuestionario(Long id, Candidato candidato, EstadoCuestionario estado, String claveAcceso) {
         this.id = id;
         this.candidato = candidato;
-        this.estado = estado;
+        setEstado(estado);
         this.claveAcceso = claveAcceso;
         LocalDateTime ahora = LocalDateTime.now();
         this.fechaCreacion = ahora;
         this.fechaCambioEstado = ahora;
         this.cantidadAccesos = 0;
+    }
+
+    @PostLoad
+    void sincronizarEstadoAlCargar() {
+        if (this.estado != null) {
+            this.estadoActual = ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.model.estado.EstadoCuestionario.desde(this.estado);
+        }
+    }
+
+    /**
+     * Retorna la instancia del patrón State correspondiente al estado persistido.
+     */
+    public ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.model.estado.EstadoCuestionario obtenerEstado() {
+        if (this.estado == null) {
+            throw new IllegalStateException("El cuestionario no posee un estado inicializado.");
+        }
+        if (this.estadoActual == null || this.estadoActual.aEnum() != this.estado) {
+            this.estadoActual = ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.model.estado.EstadoCuestionario.desde(this.estado);
+        }
+        return this.estadoActual;
+    }
+
+    /**
+     * Actualiza el estado del patrón State junto con el enum persistible y la marca {@code fechaCambioEstado}.
+     */
+    public void cambiarEstado(
+            ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.model.estado.EstadoCuestionario nuevoEstado,
+            LocalDateTime ahora) {
+        if (nuevoEstado == null) {
+            throw new IllegalArgumentException("El nuevo estado del cuestionario no puede ser nulo.");
+        }
+        this.estadoActual = nuevoEstado;
+        this.estado = nuevoEstado.aEnum();
+        this.fechaCambioEstado = ahora;
+    }
+
+    /**
+     * Delega el inicio o reingreso del cuestionario al estado actual (patrón State).
+     */
+    public void iniciar(LocalDateTime ahora) {
+        obtenerEstado().iniciar(this, ahora);
+    }
+
+    /**
+     * Delega el inicio o reingreso del cuestionario al estado actual (patrón State),
+     * ejecutando {@code preparadorPrimerInicio} únicamente al transicionar desde {@code ACTIVO}.
+     */
+    public void iniciar(LocalDateTime ahora, Runnable preparadorPrimerInicio) {
+        obtenerEstado().iniciar(this, ahora, preparadorPrimerInicio);
+    }
+
+    /**
+     * Delega la validación de respuesta de bloque al estado actual (patrón State).
+     */
+    public void responderBloque(LocalDateTime ahora) {
+        obtenerEstado().responderBloque(this, ahora);
+    }
+
+    /**
+     * Delega la respuesta de bloque al estado actual (patrón State).
+     */
+    public void responderBloque(LocalDateTime ahora, Runnable accionResponder) {
+        obtenerEstado().responderBloque(this, ahora, accionResponder);
+    }
+
+    /**
+     * Delega la finalización del cuestionario al estado actual (patrón State).
+     */
+    public void finalizar(LocalDateTime ahora) {
+        obtenerEstado().finalizar(this, ahora);
+    }
+
+    /**
+     * Delega el vencimiento del cuestionario al estado actual (patrón State).
+     */
+    public void vencer(LocalDateTime ahora) {
+        obtenerEstado().vencer(this, ahora);
+    }
+
+    /**
+     * Retorna el tiempo máximo configurado en el cuestionario o, en su defecto, en su evaluación asociada.
+     */
+    public Integer obtenerTiempoMaximoMinutosEfectivo() {
+        if (this.tiempoMaximoMinutos != null) {
+            return this.tiempoMaximoMinutos;
+        }
+        return this.evaluacion != null ? this.evaluacion.getTiempoMaximoMinutos() : null;
+    }
+
+    /**
+     * Calcula los segundos restantes a partir de {@code fechaInicio} y el tiempo máximo configurado.
+     */
+    public long calcularSegundosRestantes(LocalDateTime ahora) {
+        Integer tiempoMax = obtenerTiempoMaximoMinutosEfectivo();
+        if (tiempoMax == null) {
+            return 0L;
+        }
+        long totalSegundos = (long) tiempoMax * 60L;
+        if (this.fechaInicio == null) {
+            return totalSegundos;
+        }
+        long transcurridos = Duration.between(this.fechaInicio, ahora).getSeconds();
+        return Math.max(0L, totalSegundos - Math.max(0L, transcurridos));
     }
 
     /**
@@ -193,6 +302,9 @@ public class Cuestionario extends EntidadAuditable {
 
     public void setEstado(EstadoCuestionario estado) {
         this.estado = estado;
+        this.estadoActual = estado != null
+                ? ar.edu.utn.frsf.g9.capitalhumano.features.cuestionario.model.estado.EstadoCuestionario.desde(estado)
+                : null;
     }
 
     public String getClaveAcceso() {

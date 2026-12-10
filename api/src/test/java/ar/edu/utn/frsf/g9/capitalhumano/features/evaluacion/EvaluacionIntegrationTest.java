@@ -112,9 +112,9 @@ class EvaluacionIntegrationTest {
         assertThat(persistida.getCuestionarios()).hasSize(2);
         for (Cuestionario q : persistida.getCuestionarios()) {
             assertThat(q.getEstado()).isEqualTo(EstadoCuestionario.ACTIVO);
-            // Puesto 1 tiene 3 factores válidos (FAC-01, FAC-02, FAC-04) => 6 preguntas => 2 bloques equilibrados (3 y 3)
-            assertThat(q.getBloques()).hasSize(2);
-            assertThat(q.getTotalPreguntasAsignadas()).isEqualTo(6);
+            // En CU 025 solo se fija el modelo (puesto/competencias/factores); las preguntas se sortean en CU 026 paso 3
+            assertThat(q.getBloques()).isEmpty();
+            assertThat(q.getTotalPreguntasAsignadas()).isZero();
         }
 
         // Tras crear, candidatos 4 y 5 ahora tienen cuestionario ACTIVO y quedan bloqueados por Flujo 6.A

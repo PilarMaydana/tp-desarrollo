@@ -429,7 +429,7 @@ class GestorCuestionarioTest {
         primeraBloque2.setRespuestaCandidato(new RespuestaCandidato(primeraBloque2, opcionElegida, AHORA.minusMinutes(2)));
 
         when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(7L, 1L)).thenReturn(Optional.of(cuestionario));
-        when(cuestionarioDAO.save(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CuestionarioIniciadoDTO resultado = gestorCuestionario.iniciarCuestionario(7L);
 
@@ -447,7 +447,7 @@ class GestorCuestionarioTest {
         assertThat(cuestionario.getFechaUltimoIngreso()).isEqualTo(AHORA);
         assertThat(cuestionario.getFechaInicio()).isEqualTo(inicioOriginal);
         verify(factorDAO, never()).findActivosConPreguntasByCompetenciaIdIn(anyCollection());
-        verify(cuestionarioDAO).save(cuestionario);
+        verify(cuestionarioDAO).saveAndFlush(cuestionario);
     }
 
     @Test
@@ -479,7 +479,7 @@ class GestorCuestionarioTest {
         cuestionario.setCantidadAccesos(1);
 
         when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(9L, 1L)).thenReturn(Optional.of(cuestionario));
-        when(cuestionarioDAO.save(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CuestionarioIniciadoDTO resultado = gestorCuestionario.iniciarCuestionario(9L);
 
@@ -840,7 +840,6 @@ class GestorCuestionarioTest {
 
         when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(30L, 1L)).thenReturn(Optional.of(cuestionario));
         when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(cuestionarioDAO.save(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // Primer acceso a las 15:00
         gestorCuestionario.iniciarCuestionario(30L);
@@ -866,6 +865,169 @@ class GestorCuestionarioTest {
         assertThat(cuestionario.getCantidadAccesos()).isEqualTo(2);
         assertThat(cuestionario.getFechaInicio()).isEqualTo(AHORA);
         assertThat(cuestionario.getFechaUltimoIngreso()).isEqualTo(reingreso);
+    }
+
+    // =========================================================================
+    // Tests Parte 2: Aleatoriedad por candidato, reingreso idéntico y preguntasPorFactor
+    // =========================================================================
+
+    @Test
+    @DisplayName("Caso (a): dos candidatos del mismo puesto reciben conjuntos distintos de preguntas al iniciar en CU 26")
+    void iniciarCuestionario_dosCandidatosMismoPuesto_recibenConjuntosDistintos() {
+        Competencia comp = new Competencia(1L, "COM-01", "COMUNICACIÓN", "DESC");
+        Puesto puesto = new Puesto(1L, "DEV-01", "DESARROLLADOR SENIOR", "DESC", "TECH");
+        puesto.addCaracteristica(new CaracteristicaPuesto(1L, puesto, comp, 8.0));
+
+        Factor f1 = new Factor(1L, "FAC-01", "ORAL", "D", 1, comp);
+        for (long i = 1; i <= 6; i++) {
+            f1.addPregunta(crearPreguntaConOpciones(i, "P" + i, "ENUNCIADO " + i, f1));
+        }
+        Factor f2 = new Factor(2L, "FAC-02", "ESCRITA", "D", 2, comp);
+        for (long i = 7; i <= 12; i++) {
+            f2.addPregunta(crearPreguntaConOpciones(i, "P" + i, "ENUNCIADO " + i, f2));
+        }
+
+        Cuestionario qCand1 = crearCuestionarioBase(101L, EstadoCuestionario.ACTIVO);
+        qCand1.setPuesto(puesto);
+        qCand1.setFechaCreacion(AHORA.minusHours(1));
+        qCand1.setCantidadPreguntasPorBloque(5);
+
+        Candidato cand2 = new Candidato(2L, "2", TipoDocumento.DNI, "87654321", "GÓMEZ", "MARÍA", "maria@example.com");
+        Cuestionario qCand2 = crearCuestionarioBase(102L, EstadoCuestionario.ACTIVO);
+        qCand2.setCandidato(cand2);
+        qCand2.setPuesto(puesto);
+        qCand2.setFechaCreacion(AHORA.minusHours(1));
+        qCand2.setCantidadPreguntasPorBloque(5);
+
+        when(factorDAO.findActivosConPreguntasByCompetenciaIdIn(List.of(1L))).thenReturn(List.of(f1, f2));
+        when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        when(contextoSeguridad.obtenerCandidatoActual()).thenReturn(1L);
+        when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(101L, 1L)).thenReturn(Optional.of(qCand1));
+        gestorCuestionario.iniciarCuestionario(101L);
+
+        when(contextoSeguridad.obtenerCandidatoActual()).thenReturn(2L);
+        when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(102L, 2L)).thenReturn(Optional.of(qCand2));
+        gestorCuestionario.iniciarCuestionario(102L);
+
+        java.util.Set<Long> preguntasCand1 = qCand1.getBloques().stream()
+                .flatMap(b -> b.getPreguntasAsignadas().stream())
+                .map(pa -> pa.getPregunta().getId())
+                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<Long> preguntasCand2 = qCand2.getBloques().stream()
+                .flatMap(b -> b.getPreguntasAsignadas().stream())
+                .map(pa -> pa.getPregunta().getId())
+                .collect(java.util.stream.Collectors.toSet());
+
+        assertThat(preguntasCand1).hasSize(4);
+        assertThat(preguntasCand2).hasSize(4);
+        assertThat(preguntasCand1).isNotEqualTo(preguntasCand2);
+    }
+
+    @Test
+    @DisplayName("Caso (b): el reingreso devuelve exactamente las mismas preguntas y orden que el primer inicio")
+    void iniciarCuestionario_reingresoDevuelveMismasPreguntasYOrden() {
+        Competencia comp = new Competencia(1L, "COM-01", "COMUNICACIÓN", "DESC");
+        Puesto puesto = new Puesto(1L, "DEV-01", "DESARROLLADOR SENIOR", "DESC", "TECH");
+        puesto.addCaracteristica(new CaracteristicaPuesto(1L, puesto, comp, 8.0));
+
+        Factor f1 = new Factor(1L, "FAC-01", "ORAL", "D", 1, comp);
+        for (long i = 1; i <= 6; i++) {
+            f1.addPregunta(crearPreguntaConOpciones(i, "P" + i, "ENUNCIADO " + i, f1));
+        }
+
+        Cuestionario cuestionario = crearCuestionarioBase(105L, EstadoCuestionario.ACTIVO);
+        cuestionario.setPuesto(puesto);
+        cuestionario.setFechaCreacion(AHORA.minusHours(1));
+        cuestionario.setCantidadPreguntasPorBloque(5);
+
+        when(cuestionarioDAO.findByIdAndCandidatoIdConPuesto(105L, 1L)).thenReturn(Optional.of(cuestionario));
+        when(factorDAO.findActivosConPreguntasByCompetenciaIdIn(List.of(1L))).thenReturn(List.of(f1));
+        when(cuestionarioDAO.saveAndFlush(any(Cuestionario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // Primer inicio (ACTIVO -> EN_PROCESO): sortea y persiste preguntas
+        CuestionarioIniciadoDTO primerInicio = gestorCuestionario.iniciarCuestionario(105L);
+        List<String> enunciadosPrimerInicio = primerInicio.bloqueActual().preguntas().stream()
+                .map(p -> p.enunciado())
+                .toList();
+        List<Long> idsPrimerInicio = cuestionario.getBloques().stream()
+                .flatMap(b -> b.getPreguntasAsignadas().stream())
+                .map(pa -> pa.getPregunta().getId())
+                .toList();
+
+        // Reingreso (EN_PROCESO -> EN_PROCESO): debe devolver exactamente las mismas preguntas
+        CuestionarioIniciadoDTO reingreso = gestorCuestionario.iniciarCuestionario(105L);
+        List<String> enunciadosReingreso = reingreso.bloqueActual().preguntas().stream()
+                .map(p -> p.enunciado())
+                .toList();
+        List<Long> idsReingreso = cuestionario.getBloques().stream()
+                .flatMap(b -> b.getPreguntasAsignadas().stream())
+                .map(pa -> pa.getPregunta().getId())
+                .toList();
+
+        assertThat(enunciadosReingreso).containsExactlyElementsOf(enunciadosPrimerInicio);
+        assertThat(idsReingreso).containsExactlyElementsOf(idsPrimerInicio);
+        assertThat(cuestionario.getCantidadAccesos()).isEqualTo(2);
+        verify(factorDAO, org.mockito.Mockito.times(1)).findActivosConPreguntasByCompetenciaIdIn(List.of(1L));
+    }
+
+    @Test
+    @DisplayName("Caso (c): con preguntasPorFactor=3 y un factor de 5 preguntas se asignan 3")
+    void seleccionarPreguntas_parametroTresYFactorConCinco_asignaTres() {
+        CuestionarioProperties props3 = new CuestionarioProperties(INSTRUCCIONES_TEST, 3, 72, 3);
+        GestorCuestionario gestorCon3 = new GestorCuestionario(
+                factorDAO, cuestionarioDAO, puestoDAO, resultadoDAO,
+                new CalculadorResultadosCuestionario(), contextoSeguridad,
+                props3, CLOCK_FIJO, new Random(7L)
+        );
+
+        Competencia comp = new Competencia(1L, "COM-01", "COMUNICACIÓN", "DESC");
+        Puesto puesto = new Puesto(1L, "DEV-01", "DESARROLLADOR SENIOR", "DESC", "TECH");
+        puesto.addCaracteristica(new CaracteristicaPuesto(1L, puesto, comp, 8.0));
+
+        Factor factor5 = new Factor(1L, "FAC-01", "ORAL", "D", 1, comp);
+        for (long i = 1; i <= 5; i++) {
+            factor5.addPregunta(new Pregunta(i, "P" + i, "E" + i, "D", factor5));
+        }
+
+        when(factorDAO.findActivosConPreguntasByCompetenciaIdIn(List.of(1L))).thenReturn(List.of(factor5));
+
+        List<Pregunta> seleccionadas = gestorCon3.seleccionarPreguntas(puesto);
+
+        assertThat(seleccionadas).hasSize(3);
+        assertThat(seleccionadas).extracting(Pregunta::getId).doesNotHaveDuplicates();
+    }
+
+    @Test
+    @DisplayName("Caso (d): con preguntasPorFactor=3 y un factor de 2 preguntas se asignan 2 (y un factor de 1 pregunta se excluye)")
+    void seleccionarPreguntas_parametroTresYFactorConDos_asignaDosYExcluyeFactorConUna() {
+        CuestionarioProperties props3 = new CuestionarioProperties(INSTRUCCIONES_TEST, 3, 72, 3);
+        GestorCuestionario gestorCon3 = new GestorCuestionario(
+                factorDAO, cuestionarioDAO, puestoDAO, resultadoDAO,
+                new CalculadorResultadosCuestionario(), contextoSeguridad,
+                props3, CLOCK_FIJO, new Random(7L)
+        );
+
+        Competencia comp = new Competencia(1L, "TEC-01", "TÉCNICAS", "DESC");
+        Puesto puesto = new Puesto(1L, "ARQ-01", "ARQUITECTO", "DESC", "TECH");
+        puesto.addCaracteristica(new CaracteristicaPuesto(1L, puesto, comp, 9.0));
+
+        Factor factorCon2 = new Factor(7L, "FAC-07", "CLOUD", "D", 1, comp);
+        factorCon2.addPregunta(new Pregunta(14L, "P14", "E14", "D", factorCon2));
+        factorCon2.addPregunta(new Pregunta(15L, "P15", "E15", "D", factorCon2));
+
+        Factor factorCon1 = new Factor(8L, "FAC-08", "VISIÓN", "D", 2, comp);
+        Pregunta pExcluida = new Pregunta(16L, "P16", "E16", "D", factorCon1);
+        factorCon1.addPregunta(pExcluida);
+
+        when(factorDAO.findActivosConPreguntasByCompetenciaIdIn(List.of(1L)))
+                .thenReturn(List.of(factorCon2, factorCon1));
+
+        List<Pregunta> seleccionadas = gestorCon3.seleccionarPreguntas(puesto);
+
+        assertThat(seleccionadas).hasSize(2);
+        assertThat(seleccionadas).doesNotContain(pExcluida);
+        assertThat(seleccionadas).extracting(Pregunta::getId).containsExactlyInAnyOrder(14L, 15L);
     }
 
     // =========================================================================

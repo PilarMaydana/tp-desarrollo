@@ -49,4 +49,5 @@ capitalhumano:
       indicado para completarlo.
     max-accesos: 3
     max-horas-en-estado-activo: 72
+    preguntas-por-factor: 2
 

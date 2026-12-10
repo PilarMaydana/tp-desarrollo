@@ -68,7 +68,7 @@ public class CuestionarioController {
     @PostMapping("/{id}/iniciar")
     @Operation(
             summary = "Iniciar o reingresar al cuestionario",
-            description = "Valida disponibilidad y límite de accesos, incrementa la cantidad de accesos, pasa el cuestionario a EN_PROCESO si estaba ACTIVO (conservando bloques generados por CU 025 o armándolos si faltan) y devuelve el primer bloque pendiente de responder (CU 026 - Pasos 2 a 4 y Flujo 1.C)."
+            description = "Valida disponibilidad y límite de accesos, incrementa la cantidad de accesos, selecciona aleatoriamente por candidato min(preguntasPorFactor, disponibles) preguntas por factor válido y persiste sus bloques al pasar de ACTIVO a EN_PROCESO (conservando exactamente las mismas preguntas en reingresos), y devuelve el primer bloque pendiente de responder (CU 026 - Pasos 2 a 4 y Flujo 1.C)."
     )
     @ApiResponses(value = {
             @ApiResponse(
