@@ -128,6 +128,55 @@ class CalculadorResultadosCuestionarioTest {
         assertThat(resultado.getPuntajeObtenido()).isEqualByComparingTo(new BigDecimal("6.67"));
     }
 
+    @Test
+    @DisplayName("Caso (e): el puntaje de cada factor divide por la cantidad real de preguntas asignadas (3 y 2 en el mismo cuestionario)")
+    void calcular_dividePorCantidadRealAsignadaPorFactor() {
+        Competencia comp = new Competencia(1L, "TEC-01", "COMPETENCIAS TÉCNICAS", "DESC");
+        Puesto puesto = new Puesto(1L, "DEV-01", "DEV", "DESC", "TECH");
+        CaracteristicaPuesto cp = new CaracteristicaPuesto(1L, puesto, comp, 8.0);
+        puesto.addCaracteristica(cp);
+
+        Factor factorCon3 = new Factor(10L, "F-3", "FACTOR CON 3 PREGUNTAS", "D", 1, comp);
+        Factor factorCon2 = new Factor(20L, "F-2", "FACTOR CON 2 PREGUNTAS", "D", 2, comp);
+        Factor factorCon4 = new Factor(30L, "F-4", "FACTOR CON 4 PREGUNTAS", "D", 3, comp);
+
+        Cuestionario cuestionario = new Cuestionario();
+        cuestionario.setId(50L);
+        cuestionario.setPuesto(puesto);
+
+        BloqueCuestionario bloque = new BloqueCuestionario(1);
+        // factorCon3: (10 + 6 + 5) / 3 = 21 / 3 = 7.00 (NO / 2 = 10.50)
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(1L, 1, factorCon3, 10.0));
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(2L, 2, factorCon3, 6.0));
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(3L, 3, factorCon3, 5.0));
+
+        // factorCon2: (8 + 4) / 2 = 12 / 2 = 6.00
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(4L, 4, factorCon2, 8.0));
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(5L, 5, factorCon2, 4.0));
+
+        // factorCon4: (10 + 6 + 4 + 4) / 4 = 24 / 4 = 6.00 (NO / 2 = 12.00)
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(6L, 6, factorCon4, 10.0));
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(7L, 7, factorCon4, 6.0));
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(8L, 8, factorCon4, 4.0));
+        bloque.addPreguntaAsignada(crearPreguntaRespondida(9L, 9, factorCon4, 4.0));
+        cuestionario.addBloque(bloque);
+
+        // totalCompetencia = (7.00 + 6.00 + 6.00) / 3 = 19.00 / 3 = 6.33
+        Resultado resultado = calculador.calcular(cuestionario, puesto, FECHA_CALCULO);
+
+        assertThat(resultado.getResultadosCompetencias()).hasSize(1);
+        ResultadoCompetencia rc = resultado.getResultadosCompetencias().get(0);
+        assertThat(rc.getResultadosFactores())
+                .extracting(rf -> rf.getFactor().getId(), ResultadoFactor::getTotalFactor)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple(10L, new BigDecimal("7.00")),
+                        org.assertj.core.groups.Tuple.tuple(20L, new BigDecimal("6.00")),
+                        org.assertj.core.groups.Tuple.tuple(30L, new BigDecimal("6.00"))
+                );
+        assertThat(rc.getTotalCompetencia()).isEqualByComparingTo(new BigDecimal("6.33"));
+        assertThat(resultado.getPuntajeObtenido()).isEqualByComparingTo(new BigDecimal("6.33"));
+    }
+
     private PreguntaAsignada crearPreguntaRespondida(Long id, int orden, Factor factor, double ponderacion) {
         Pregunta pregunta = new Pregunta(id, "P" + id, "Enunciado " + id, "DESC", factor);
         OpcionRespuesta opcion = new OpcionRespuesta(id * 10, 1, "OP", "DESC", ponderacion);
