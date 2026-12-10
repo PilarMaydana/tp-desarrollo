@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useSidebar } from '@/context/SidebarContext';
 import { UserProfileBadge } from '@/components/molecules/UserProfileBadge';
@@ -62,14 +63,29 @@ export const Topbar: React.FC<TopbarProps> = ({ consultorNombre, className = '' 
           </button>
         )}
 
-        <div className="flex items-center gap-3">
-          <div className="text-white flex items-center">
-            <Icon name="groups" size={32} />
+        {isCandidato ? (
+          <div className="flex items-center gap-3">
+            <div className="text-white flex items-center">
+              <Icon name="groups" size={32} />
+            </div>
+            <span className="font-semibold text-base md:text-xl tracking-wider text-white">
+              CONSULTORA CAPIT@L HUMANO
+            </span>
           </div>
-          <span className="font-semibold text-base md:text-xl tracking-wider text-white">
-            CONSULTORA CAPIT@L HUMANO
-          </span>
-        </div>
+        ) : (
+          <Link
+            href={ROUTES.CONSULTOR.DASHBOARD}
+            className="flex items-center gap-3 hover:opacity-90 transition-opacity"
+            title="Ir al Panel de Gestión Consultor"
+          >
+            <div className="text-white flex items-center">
+              <Icon name="groups" size={32} />
+            </div>
+            <span className="font-semibold text-base md:text-xl tracking-wider text-white">
+              CONSULTORA CAPIT@L HUMANO
+            </span>
+          </Link>
+        )}
       </div>
 
       {/* Sección Derecha: Usuario Consultor o Salir para Candidato */}
@@ -78,7 +94,7 @@ export const Topbar: React.FC<TopbarProps> = ({ consultorNombre, className = '' 
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer text-sm font-semibold"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-transparent hover:bg-white/15 active:bg-white/20 text-white/90 hover:text-white border border-transparent transition-colors cursor-pointer text-sm font-semibold"
             aria-label="Cerrar sesión"
             title="Cerrar sesión"
           >
@@ -105,7 +121,7 @@ export const Topbar: React.FC<TopbarProps> = ({ consultorNombre, className = '' 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="p-2 rounded-lg bg-transparent hover:bg-white/10 text-white border border-white/20 transition-colors cursor-pointer"
+                className="p-2 rounded-lg bg-transparent hover:bg-white/15 active:bg-white/20 text-white/90 hover:text-white border border-transparent transition-colors cursor-pointer"
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
               >

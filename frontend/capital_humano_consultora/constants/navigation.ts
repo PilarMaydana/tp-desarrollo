@@ -32,6 +32,14 @@ export const NAV_ITEMS: NavItem[] = [
   // Rutas Consultor
   {
     type: 'link',
+    label: 'Inicio',
+    href: ROUTES.CONSULTOR.DASHBOARD,
+    icon: 'home',
+    enabled: true,
+    roles: ['CONSULTOR'],
+  },
+  {
+    type: 'link',
     label: 'Puestos',
     href: ROUTES.CONSULTOR.PUESTOS_NUEVO,
     icon: 'work',

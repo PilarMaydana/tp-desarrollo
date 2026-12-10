@@ -1,12 +1,15 @@
 export type UserRole = 'CONSULTOR' | 'CANDIDATO';
 export type TipoDocumento = 'DNI' | 'LE' | 'LC' | 'PP';
+export type GeneroUsuario = 'F' | 'M';
 
 export interface User {
   id: string;
   name: string;
+  firstName?: string;
   username: string;
   email?: string;
   role: UserRole;
+  genero?: GeneroUsuario;
   avatarUrl?: string;
   cuestionarioId?: number;
 }
@@ -28,6 +31,7 @@ export interface AuthResponseDTO {
   usuarioId: number;
   nombre?: string;
   apellido?: string;
+  genero?: GeneroUsuario;
   cuestionarioId?: number;
 }
 

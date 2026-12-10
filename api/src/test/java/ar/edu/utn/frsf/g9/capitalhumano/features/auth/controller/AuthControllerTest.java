@@ -46,7 +46,7 @@ class AuthControllerTest {
         @Test
         @DisplayName("POST /api/auth/consultor exitoso retorna HTTP 200 y AuthResponseDTO")
         void autenticarConsultor_exitoso() throws Exception {
-            AuthResponseDTO dto = AuthResponseDTO.paraConsultor("mock-jwt-token-consultor", 1L, "Lucía", "Fernández");
+            AuthResponseDTO dto = AuthResponseDTO.paraConsultor("mock-jwt-token-consultor", 1L, "Lucía", "Fernández", "F");
             when(authService.autenticarConsultor(any(ConsultorLoginRequestDTO.class))).thenReturn(dto);
 
             String requestBody = """
@@ -64,7 +64,8 @@ class AuthControllerTest {
                     .andExpect(jsonPath("$.rol").value("CONSULTOR"))
                     .andExpect(jsonPath("$.usuarioId").value(1L))
                     .andExpect(jsonPath("$.nombre").value("Lucía"))
-                    .andExpect(jsonPath("$.apellido").value("Fernández"));
+                    .andExpect(jsonPath("$.apellido").value("Fernández"))
+                    .andExpect(jsonPath("$.genero").value("F"));
         }
 
         @Test

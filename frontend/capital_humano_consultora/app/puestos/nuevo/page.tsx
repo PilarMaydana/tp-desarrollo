@@ -9,8 +9,8 @@ export default function PuestosNuevoPage() {
   return (
     <DashboardLayout>
       <AltaPuestoScreen
-        onSuccessRedirect={ROUTES.CONSULTOR.PUESTOS_NUEVO}
-        onCancelRedirect={ROUTES.CONSULTOR.PUESTOS_NUEVO}
+        onSuccessRedirect={ROUTES.CONSULTOR.DASHBOARD}
+        onCancelRedirect={ROUTES.CONSULTOR.DASHBOARD}
       />
     </DashboardLayout>
   );

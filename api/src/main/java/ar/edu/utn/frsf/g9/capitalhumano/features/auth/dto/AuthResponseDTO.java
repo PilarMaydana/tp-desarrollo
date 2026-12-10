@@ -28,6 +28,9 @@ public class AuthResponseDTO {
     @Schema(description = "Apellido del usuario o candidato autenticado", example = "Fernández")
     private String apellido;
 
+    @Schema(description = "Género del usuario autenticado (F: Femenino, M: Masculino)", example = "F")
+    private String genero;
+
     public AuthResponseDTO() {
     }
 
@@ -43,9 +46,14 @@ public class AuthResponseDTO {
     }
 
     public static AuthResponseDTO paraConsultor(String token, Long usuarioId, String nombre, String apellido) {
+        return paraConsultor(token, usuarioId, nombre, apellido, null);
+    }
+
+    public static AuthResponseDTO paraConsultor(String token, Long usuarioId, String nombre, String apellido, String genero) {
         AuthResponseDTO dto = new AuthResponseDTO(token, "CONSULTOR", usuarioId, null);
         dto.setNombre(nombre);
         dto.setApellido(apellido);
+        dto.setGenero(genero);
         return dto;
     }
 
@@ -106,5 +114,13 @@ public class AuthResponseDTO {
 
     public void setApellido(String apellido) {
         this.apellido = apellido;
+    }
+
+    public String getGenero() {
+        return genero;
+    }
+
+    public void setGenero(String genero) {
+        this.genero = genero;
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Servicio principal de autenticación que implementa las reglas de negocio para el CU001.
@@ -26,6 +27,15 @@ public class AuthService {
 
     public static final String ERROR_CONSULTOR = "El usuario o la contraseña no son válidos";
     public static final String ERROR_CANDIDATO = "Los datos ingresados no son válidos o no existe un cuestionario para el Candidato";
+
+    private record ConsultorPerfil(Long id, String nombre, String apellido, String genero) {}
+
+    private static final ConsultorPerfil CONSULTOR_DEFAULT = new ConsultorPerfil(1L, "Lucía", "Fernández", "F");
+
+    private static final Map<String, ConsultorPerfil> CONSULTORES = Map.of(
+            "LFERNANDEZ", new ConsultorPerfil(1L, "Lucía", "Fernández", "F"),
+            "MGOMEZ", new ConsultorPerfil(2L, "Martín", "Gómez", "M")
+    );
 
     private final ILdapAuthStrategy ldapAuthStrategy;
     private final CandidatoRepository candidatoRepository;
@@ -67,14 +77,11 @@ public class AuthService {
             throw new AutenticacionException(ERROR_CONSULTOR);
         }
 
-        Long usuarioId = 1L; // ID representativo de la consultora
-        String token = jwtTokenService.generarTokenConsultor(usuarioNormalizado, usuarioId);
+        ConsultorPerfil perfil = CONSULTORES.getOrDefault(usuarioNormalizado, CONSULTOR_DEFAULT);
+        String token = jwtTokenService.generarTokenConsultor(usuarioNormalizado, perfil.id());
 
-        String nombre = "Lucía";
-        String apellido = "Fernández";
-
-        log.info("Consultor '{}' autenticado correctamente con ID {}", usuarioNormalizado, usuarioId);
-        return AuthResponseDTO.paraConsultor(token, usuarioId, nombre, apellido);
+        log.info("Consultor '{}' autenticado correctamente con ID {}", usuarioNormalizado, perfil.id());
+        return AuthResponseDTO.paraConsultor(token, perfil.id(), perfil.nombre(), perfil.apellido(), perfil.genero());
     }
 
     /**

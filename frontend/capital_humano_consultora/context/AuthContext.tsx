@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { AuthResponseDTO, LoginCredentials, User, UserRole } from '@/types/auth';
+import { AuthResponseDTO, GeneroUsuario, LoginCredentials, User, UserRole } from '@/types/auth';
 import { authService } from '@/services/authService';
 
 interface AuthContextType {
@@ -26,6 +26,45 @@ function toTitleCase(str: string): string {
     .join(' ');
 }
 
+interface ConsultorFallback {
+  firstName: string;
+  fullName: string;
+  genero: GeneroUsuario;
+}
+
+const CONSULTORES_FALLBACK: Record<string, ConsultorFallback> = {
+  LFERNANDEZ: { firstName: 'Lucía', fullName: 'Lucía Fernández', genero: 'F' },
+  MGOMEZ: { firstName: 'Martín', fullName: 'Martín Gómez', genero: 'M' },
+};
+
+function resolveConsultorProfile(
+  identifier: string,
+  apiNombre?: string,
+  apiApellido?: string,
+  apiGenero?: GeneroUsuario
+): { name: string; firstName: string; genero: GeneroUsuario } {
+  const idUpper = identifier.trim().toUpperCase();
+  const fallback = CONSULTORES_FALLBACK[idUpper];
+
+  const firstName =
+    apiNombre && apiNombre.trim().length > 0
+      ? toTitleCase(apiNombre.trim())
+      : fallback?.firstName || toTitleCase(identifier);
+
+  const name =
+    apiNombre && apiNombre.trim().length > 0
+      ? toTitleCase(
+          apiApellido && apiApellido.trim().length > 0
+            ? `${apiNombre.trim()} ${apiApellido.trim()}`
+            : apiNombre.trim()
+        )
+      : fallback?.fullName || toTitleCase(identifier);
+
+  const genero: GeneroUsuario = apiGenero || fallback?.genero || 'F';
+
+  return { name, firstName, genero };
+}
+
 function resolveDisplayName(
   role: UserRole,
   identifier: string,
@@ -42,10 +81,7 @@ function resolveDisplayName(
   const idUpper = identifier.trim().toUpperCase();
 
   if (role === 'CONSULTOR') {
-    const NOMBRES_CONSULTORES: Record<string, string> = {
-      LFERNANDEZ: 'Lucía Fernández',
-    };
-    return NOMBRES_CONSULTORES[idUpper] || toTitleCase(identifier);
+    return CONSULTORES_FALLBACK[idUpper]?.fullName || toTitleCase(identifier);
   } else {
     // Candidato: ÚNICAMENTE SU NOMBRE, NUNCA EL DNI
     const NOMBRES_CANDIDATOS: Record<string, string> = {
@@ -66,7 +102,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = authService.getCurrentUser();
       if (saved) {
-        setUser(saved);
+        if (saved.role === 'CONSULTOR' && (!saved.genero || !saved.firstName)) {
+          const fallback = CONSULTORES_FALLBACK[saved.username.trim().toUpperCase()];
+          const enriched: User = {
+            ...saved,
+            firstName: saved.firstName || fallback?.firstName || saved.name.split(' ')[0],
+            genero: saved.genero || fallback?.genero || 'F',
+          };
+          setUser(enriched);
+        } else {
+          setUser(saved);
+        }
       }
     } finally {
       setIsLoading(false);
@@ -85,14 +131,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const saveAuthResponse = (dto: AuthResponseDTO, identifier: string) => {
-    const displayName = resolveDisplayName(dto.rol, identifier, dto.nombre, dto.apellido);
-    const newUser: User = {
-      id: String(dto.usuarioId),
-      name: displayName,
-      username: identifier,
-      role: dto.rol,
-      cuestionarioId: dto.cuestionarioId,
-    };
+    let newUser: User;
+
+    if (dto.rol === 'CONSULTOR') {
+      const profile = resolveConsultorProfile(identifier, dto.nombre, dto.apellido, dto.genero);
+      newUser = {
+        id: String(dto.usuarioId),
+        name: profile.name,
+        firstName: profile.firstName,
+        username: identifier,
+        role: dto.rol,
+        genero: profile.genero,
+      };
+    } else {
+      const displayName = resolveDisplayName(dto.rol, identifier, dto.nombre, dto.apellido);
+      newUser = {
+        id: String(dto.usuarioId),
+        name: displayName,
+        firstName: dto.nombre ? toTitleCase(dto.nombre.trim()) : displayName.split(' ')[0],
+        username: identifier,
+        role: dto.rol,
+        cuestionarioId: dto.cuestionarioId,
+      };
+    }
+
     authService.saveSession({ token: dto.token, user: newUser });
     setUser(newUser);
   };
@@ -107,9 +169,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const cUser: User = {
         id: 'usr-1',
         name: 'Lucía Fernández',
+        firstName: 'Lucía',
         username: 'lfernandez',
         email: 'lucia.fernandez@consultora.com',
         role: 'CONSULTOR',
+        genero: 'F',
       };
       setUser(cUser);
       authService.saveSession({ token: 'mock-consultor-token', user: cUser });

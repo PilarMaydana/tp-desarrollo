@@ -8,6 +8,7 @@ export const ROUTES = {
     LOGIN: '/',
   },
   CONSULTOR: {
+    DASHBOARD: '/dashboard',
     // TODO: apuntar al listado cuando exista la gestión de evaluaciones
     EVALUACIONES: '/evaluaciones/nueva',
     EVALUACIONES_NUEVA: '/evaluaciones/nueva',

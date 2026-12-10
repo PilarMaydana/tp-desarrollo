@@ -44,6 +44,7 @@ import {
   ClipboardCheck,
   UserCheck,
   Printer,
+  Home,
   LucideProps,
 } from 'lucide-react';
 
@@ -91,7 +92,8 @@ export type IconName =
   | 'table'
   | 'clipboard_check'
   | 'user_check'
-  | 'printer';
+  | 'printer'
+  | 'home';
 
 interface IconProps extends Omit<LucideProps, 'ref'> {
   name: IconName | string;
@@ -144,6 +146,7 @@ const ICON_MAP: Record<string, React.FC<LucideProps>> = {
   clipboard_check: ClipboardCheck,
   user_check: UserCheck,
   printer: Printer,
+  home: Home,
 };
 
 export const Icon: React.FC<IconProps> = ({ name, size = 20, className = '', ...props }) => {
