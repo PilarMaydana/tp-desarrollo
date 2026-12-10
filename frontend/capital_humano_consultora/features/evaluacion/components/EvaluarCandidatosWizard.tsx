@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { Stepper } from '@/components/molecules/Stepper';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { useEvaluacionWizard } from '../hooks/useEvaluacionWizard';
 import { PasoCandidatos } from './PasoCandidatos';
 import { PasoPuesto } from './PasoPuesto';
@@ -20,6 +22,14 @@ export const EvaluarCandidatosWizard: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto pb-12">
+      {/* Migas de pan */}
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Evaluaciones' },
+        ]}
+      />
+
       {/* Encabezado de la pantalla */}
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl md:text-3xl font-bold text-[#3F2581] tracking-tight">

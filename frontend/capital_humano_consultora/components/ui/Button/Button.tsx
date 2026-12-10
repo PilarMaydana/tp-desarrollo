@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles: Record<ButtonVariant, string> = {
       primary:
-        'bg-[#3F2581] hover:bg-[#4E309D] active:bg-[#341E6C] text-white shadow-sm hover:shadow-md border border-transparent',
+        'bg-[#684FA8] hover:bg-[#573E96] active:bg-[#493380] text-white shadow-sm hover:shadow-md border border-transparent',
       secondary:
         'bg-[#D8D8D8] hover:bg-[#C0C0C0] active:bg-[#B0B0B0] text-[#000000] border border-[#CCCCCC]',
       'secondary-soft':
@@ -48,11 +48,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       icon:
         'p-2.5 rounded-lg bg-transparent hover:bg-white/10 active:bg-white/20 text-white border border-white/20',
       outline:
-        'bg-transparent hover:bg-gray-100 text-gray-700 border border-gray-300',
+        'bg-transparent hover:bg-[#EDE9F7] hover:text-[#3F2581] text-[#4A4A4A] border border-gray-300',
       ghost:
-        'bg-transparent hover:bg-gray-100 text-gray-600 border border-transparent',
+        'bg-transparent text-[#3F2581] border border-[#3F2581] hover:bg-[#EDE9F7] hover:text-[#2D1B60] active:bg-[#DFD7F2]',
       danger:
-        'bg-[#D32F2F] hover:bg-[#B71C1C] active:bg-[#9A0007] text-white',
+        'bg-transparent text-[#C62828] border border-[#C62828] hover:bg-[#FDECEC] hover:text-[#B71C1C] active:bg-[#FAD4D4] active:text-[#9A0007]',
     };
 
     return (

@@ -162,7 +162,7 @@ export const PasoClavesConfirmacion: React.FC<PasoClavesConfirmacionProps> = ({
       <ActionToolbar align="between">
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           leftIcon="arrow_back"
           disabled={isFinalizing || isCreated}
           onClick={onAnterior}
@@ -173,7 +173,7 @@ export const PasoClavesConfirmacion: React.FC<PasoClavesConfirmacionProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             disabled={isFinalizing || isCreated}
             onClick={onCancelar}
           >

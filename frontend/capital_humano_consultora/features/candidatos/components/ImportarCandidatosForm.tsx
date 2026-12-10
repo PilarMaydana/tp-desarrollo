@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
 import { Icon } from '@/components/ui/Icon';
 import { ActionToolbar } from '@/components/organisms/ActionToolbar';
 import { ModalResultadoImportacion } from './ModalResultadoImportacion';
@@ -193,12 +194,13 @@ export const ImportarCandidatosForm: React.FC<ImportarCandidatosFormProps> = ({
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-5xl mx-auto pb-12">
-      {/* Migas de pan: Inicio > Importar Candidatos */}
-      <nav aria-label="Migas de pan" className="flex items-center gap-2 text-sm text-[#757575] font-medium">
-        <span>Inicio</span>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">{titulo}</span>
-      </nav>
+      {/* Migas de pan: Gestión Consultor > Importar Candidatos */}
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: titulo },
+        ]}
+      />
 
       {/* Tarjeta principal con borde gris sutil y sombra suave */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-gray-200/90 shadow-sm p-6 sm:p-10 md:p-12">
@@ -505,7 +507,7 @@ export const ImportarCandidatosForm: React.FC<ImportarCandidatosFormProps> = ({
         <ActionToolbar align="right" className="mt-8">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={handleCancelar}
             className="font-semibold text-sm sm:text-base px-6 py-2.5"
           >
@@ -514,16 +516,12 @@ export const ImportarCandidatosForm: React.FC<ImportarCandidatosFormProps> = ({
 
           <Button
             type="button"
-            variant={selectedFile ? 'primary' : 'secondary'}
+            variant="primary"
             onClick={handleImportar}
             disabled={!selectedFile || isSubmitting}
             isLoading={isSubmitting}
             leftIcon="upload"
-            className={`font-semibold text-sm sm:text-base px-8 py-2.5 ${
-              !selectedFile
-                ? 'opacity-60 cursor-not-allowed bg-gray-200 text-gray-500 border border-gray-300'
-                : 'shadow-md'
-            }`}
+            className="font-semibold text-sm sm:text-base px-8 py-2.5"
           >
             Importar
           </Button>

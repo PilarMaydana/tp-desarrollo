@@ -2,6 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { NotchedField } from '@/components/molecules/NotchedField';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Input } from '@/components/ui/Input';
 import { Select, SelectOption } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
@@ -89,12 +91,14 @@ export const AltaFactorScreen: React.FC<AltaFactorScreenProps> = ({
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12">
-      {/* Breadcrumb idéntico al prototipo de diseño */}
-      <nav aria-label="Migas de pan" className="flex items-center gap-2 text-sm text-[#757575] font-medium">
-        <span>Gestión de Factores</span>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">Dar de alta Factor</span>
-      </nav>
+      {/* Migas de pan */}
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Configurar evaluación' },
+          { label: 'Factores' },
+        ]}
+      />
 
       {/* Card principal con borde suave y esquinas redondeadas */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-10 md:p-12">
@@ -230,7 +234,7 @@ export const AltaFactorScreen: React.FC<AltaFactorScreenProps> = ({
           <div className="flex items-center justify-end gap-4 pt-4">
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={handleCancelar}
               disabled={isSubmitting}
               className="px-8 min-w-[120px]"

@@ -3,6 +3,8 @@
 import React from 'react';
 import { Controller, FieldErrors } from 'react-hook-form';
 import { NotchedField } from '@/components/molecules/NotchedField';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
+import { ROUTES } from '@/constants/routes';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { DualTransferList, TransferItem } from '@/components/organisms/DualTransferList';
@@ -62,12 +64,13 @@ export const AltaPuestoScreen: React.FC<AltaPuestoScreenProps> = ({
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-6xl mx-auto pb-12">
-      {/* Migas de pan idénticas al sistema de navegación */}
-      <nav aria-label="Migas de pan" className="flex items-center gap-2 text-sm text-[#757575] font-medium">
-        <span>Gestión de Puestos</span>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">{titulo}</span>
-      </nav>
+      {/* Migas de pan */}
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Puestos' },
+        ]}
+      />
 
       {/* Card principal con borde suave y fondo blanco */}
       <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-10 md:p-12">
@@ -259,7 +262,7 @@ export const AltaPuestoScreen: React.FC<AltaPuestoScreenProps> = ({
         <ActionToolbar align="right">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={handleCancelar}
             disabled={isSubmitting}
           >

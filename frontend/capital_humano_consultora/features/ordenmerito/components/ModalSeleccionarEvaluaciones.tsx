@@ -220,7 +220,7 @@ const ModalSeleccionarEvaluacionesContent: React.FC<
 
         {/* Acciones del modal */}
         <div className="flex items-center justify-end gap-3 border-t border-[#EADDFF] pt-4">
-          <Button type="button" variant="secondary" onClick={onCancelar}>
+          <Button type="button" variant="ghost" onClick={onCancelar}>
             Cancelar
           </Button>
           <Button

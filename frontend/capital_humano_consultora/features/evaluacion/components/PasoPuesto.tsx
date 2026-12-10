@@ -186,7 +186,7 @@ export const PasoPuesto: React.FC<PasoPuestoProps> = ({
       <ActionToolbar align="between">
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           leftIcon="arrow_back"
           disabled={isLoadingPreview}
           onClick={onAnterior}

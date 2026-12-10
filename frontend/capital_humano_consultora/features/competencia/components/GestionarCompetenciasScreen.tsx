@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
 import { DataTable, Column } from '@/components/organisms/DataTable';
 import { ROUTES } from '@/constants/routes';
 import { CompetenciaResponse } from '@/types/competencia';
@@ -55,14 +56,13 @@ export const GestionarCompetenciasScreen: React.FC = () => {
   return (
     <div className="flex flex-col gap-5 w-full max-w-6xl mx-auto pb-12">
       {/* Migas de pan */}
-      <nav
-        aria-label="Migas de pan"
-        className="flex items-center gap-2 text-sm text-[#757575] font-medium"
-      >
-        <span>Gestión Consultor</span>
-        <span className="text-[#9E9E9E]">&gt;</span>
-        <span className="font-semibold text-[#3F2581]">Competencias</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+          { label: 'Configurar evaluación' },
+          { label: 'Competencias' },
+        ]}
+      />
 
       {/* Cabecera Principal con botón Nueva Competencia */}
       <div className="bg-white rounded-2xl border border-[#D0BCFF] shadow-xs p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

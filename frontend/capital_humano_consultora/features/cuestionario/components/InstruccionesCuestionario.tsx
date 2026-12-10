@@ -105,7 +105,7 @@ export const InstruccionesCuestionario: React.FC<InstruccionesCuestionarioProps>
         <div className="pt-4 border-t border-[#EEEEEE] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
           <Button
             type="button"
-            variant="secondary"
+            variant="ghost"
             onClick={onCancelar}
             disabled={isStarting}
             className="focus-visible:ring-2 focus-visible:ring-[#3F2581] focus-visible:ring-offset-2"

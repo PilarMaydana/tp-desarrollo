@@ -4,3 +4,4 @@ export * from './SearchFilterBar';
 export * from './Stepper';
 export * from './UserProfileBadge';
 export * from './EmptyState';
+export * from './Breadcrumbs';

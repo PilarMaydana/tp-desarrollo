@@ -308,7 +308,7 @@ export const GrillaOpcionesRespuesta: React.FC<GrillaOpcionesRespuestaProps> = (
             {isCustomScale && onAddOpcion && (
               <Button
                 type="button"
-                variant="secondary"
+                variant="primary"
                 size="sm"
                 onClick={onAddOpcion}
                 disabled={disabled}

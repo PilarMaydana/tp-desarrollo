@@ -4,6 +4,7 @@ import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { DashboardLayout } from '@/components/layouts/DashboardLayout';
+import { Breadcrumbs } from '@/components/molecules/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { ROUTES } from '@/constants/routes';
@@ -15,6 +16,15 @@ function EnDesarrolloContent() {
 
   return (
     <DashboardLayout>
+      <div className="w-full max-w-6xl mx-auto">
+        <Breadcrumbs
+          items={[
+            { label: 'Gestión Consultor', href: ROUTES.CONSULTOR.DASHBOARD },
+            { label: cleanModulo || 'Reportes' },
+          ]}
+        />
+      </div>
+
       <div className="w-full max-w-2xl mx-auto py-16 px-4 flex flex-col items-center text-center space-y-6">
         {/* Ícono de módulo en construcción */}
         <div className="w-20 h-20 rounded-2xl bg-[#F4F0FF] border-2 border-[#D0BCFF] flex items-center justify-center text-[#3F2581] shadow-xs">
@@ -38,11 +48,11 @@ function EnDesarrolloContent() {
           </p>
         </div>
 
-        {/* Botón para retornar a la pantalla activa */}
+        {/* Botón para retornar al panel principal */}
         <div className="pt-4">
-          <Link href={ROUTES.CONSULTOR.PUESTOS_NUEVO}>
-            <Button variant="primary" leftIcon="arrow_back">
-              Volver a Alta de Puesto
+          <Link href={ROUTES.CONSULTOR.DASHBOARD}>
+            <Button variant="ghost" leftIcon="arrow_back">
+              Volver al Panel de Gestión
             </Button>
           </Link>
         </div>
