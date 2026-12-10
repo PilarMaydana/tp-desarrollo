@@ -24,9 +24,6 @@ function isRouteActive(href: string, pathname: string): boolean {
     return pathname === href;
   }
   const prefix = getRoutePrefix(href);
-  if (prefix === '/puestos' && pathname === '/') {
-    return true;
-  }
   if (prefix === '/') {
     return pathname === '/';
   }

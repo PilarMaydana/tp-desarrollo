@@ -2,6 +2,8 @@ export type TipoDocumento = 'DNI' | 'LE' | 'LC' | 'PP';
 
 export type UserRole = 'CONSULTOR' | 'CANDIDATO';
 
+export type GeneroUsuario = 'F' | 'M';
+
 export interface ConsultorLoginDTO {
   usuario: string;
   contrasena: string;
@@ -19,6 +21,7 @@ export interface AuthResponseDTO {
   usuarioId: number;
   nombre?: string;
   apellido?: string;
+  genero?: GeneroUsuario;
   cuestionarioId?: number;
 }
 

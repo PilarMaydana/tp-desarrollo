@@ -11,9 +11,11 @@ import { cu001AuthService } from '@/features/cu001-autenticar-usuario/services/a
 const MOCK_CONSULTOR: User = {
   id: 'usr-1',
   name: 'Lucía Fernández',
+  firstName: 'Lucía',
   username: 'lfernandez',
   email: 'lucia.fernandez@consultora.com',
   role: 'CONSULTOR',
+  genero: 'F',
 };
 
 const MOCK_CANDIDATO: User = {

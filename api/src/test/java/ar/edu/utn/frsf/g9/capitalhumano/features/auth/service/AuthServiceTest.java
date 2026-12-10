@@ -68,8 +68,28 @@ class AuthServiceTest {
             assertThat(response.getUsuarioId()).isEqualTo(1L);
             assertThat(response.getNombre()).isEqualTo("Lucía");
             assertThat(response.getApellido()).isEqualTo("Fernández");
+            assertThat(response.getGenero()).isEqualTo("F");
             assertThat(response.getCuestionarioId()).isNull();
             verify(ldapAuthStrategy).authenticate("LFERNANDEZ", "admin123");
+        }
+
+        @Test
+        @DisplayName("Autenticación exitosa del consultor masculino retorna sus datos y género M")
+        void autenticarConsultor_masculino_exitoso() {
+            ConsultorLoginRequestDTO request = new ConsultorLoginRequestDTO("mgomez", "admin123");
+            when(ldapAuthStrategy.authenticate("MGOMEZ", "admin123")).thenReturn(true);
+
+            AuthResponseDTO response = authService.autenticarConsultor(request);
+
+            assertThat(response).isNotNull();
+            assertThat(response.getToken()).isNotBlank();
+            assertThat(response.getRol()).isEqualTo("CONSULTOR");
+            assertThat(response.getUsuarioId()).isEqualTo(2L);
+            assertThat(response.getNombre()).isEqualTo("Martín");
+            assertThat(response.getApellido()).isEqualTo("Gómez");
+            assertThat(response.getGenero()).isEqualTo("M");
+            assertThat(response.getCuestionarioId()).isNull();
+            verify(ldapAuthStrategy).authenticate("MGOMEZ", "admin123");
         }
 
         @Test

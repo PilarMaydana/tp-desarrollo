@@ -39,7 +39,7 @@ function DashboardContent({ children, consultorNombre, className = '' }: Dashboa
 
     // 3. Si es CONSULTOR y está intentando acceder a la ruta de cuestionario de candidato
     if (user.role === 'CONSULTOR' && isCandidatoRoute) {
-      router.replace(ROUTES.CONSULTOR.PUESTOS_NUEVO);
+      router.replace(ROUTES.CONSULTOR.DASHBOARD);
       return;
     }
   }, [user, isAuthenticated, isLoading, pathname, isCandidatoRoute, router]);
