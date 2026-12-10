@@ -11,7 +11,7 @@
         <relativePath/> <!-- buscar en repositorio -->
     </parent>
 
-    <groupId>ar.edu.utn.frsf.g9</groupId>
+    <groupId>capitalhumano</groupId>
     <artifactId>capitalhumano-api</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>capitalhumano-api</name>
