@@ -28,3 +28,19 @@ mvnw.cmd spring-boot:run
 
 - **Swagger UI:** [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
 - **Endpoint de verificación (Ping):** [http://localhost:8080/api/ping](http://localhost:8080/api/ping)
+
+### Tests y cobertura (JaCoCo)
+
+Para ejecutar los tests unitarios e integración y generar automáticamente el reporte de cobertura:
+
+En Linux / macOS:
+```bash
+./mvnw test
+```
+
+En Windows:
+```cmd
+mvnw.cmd test
+```
+
+Una vez finalizada la ejecución, el reporte visual de cobertura queda disponible en `target/site/jacoco/index.html`.
