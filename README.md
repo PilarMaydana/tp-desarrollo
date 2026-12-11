@@ -61,11 +61,19 @@ git push -u origin feat/mi-feature
 
 > ⚠️ **Nunca pushear directo a `main`.** Todo cambio entra por PR con al menos 1 aprobación.
 
+## Ejecución local y documentación por módulo
+
+Cada módulo del proyecto cuenta con su propio `README.md` con las instrucciones detalladas para ejecutarse localmente:
+
+- **Backend (Spring Boot) y Base de Datos (H2 en memoria):** consultar [`api/README.md`](api/README.md) *(cómo levantar la API, consola web de H2, carga automática de `schema.sql` y `seed.sql`, y acceso a Swagger UI)*.
+- **Frontend (Next.js):** consultar [`frontend/capital_humano_consultora/README.md`](frontend/capital_humano_consultora/README.md) *(instalación de dependencias, servidor de desarrollo, build y arquitectura de componentes)*.
+- **Endpoints de ejemplo para probar los CUs:** consultar [`docs/endpoints-cu.md`](docs/endpoints-cu.md) *(ejemplos listos para copiar y pegar con `curl` y JSON usando los datos iniciales de la base de datos)*.
+
 ## Estructura del proyecto
 
 ```
-├── api/          # Backend (Spring Boot + base H2 en memoria)
-├── frontend/     # Frontend (Next.js)
-├── docs/         # Documentación del proyecto
+├── api/          # Backend (Spring Boot + base H2 en memoria) → ver api/README.md
+├── frontend/     # Frontend (Next.js) → ver frontend/capital_humano_consultora/README.md
+├── docs/         # Documentación del proyecto y endpoints de ejemplo (docs/endpoints-cu.md)
 └── .github/      # Templates de PR y CI
 ```
