@@ -27,17 +27,17 @@ export const Stepper: React.FC<StepperProps> = ({
       : 0;
 
   return (
-    <div className={`w-full max-w-lg mx-auto py-2 px-2 ${className}`}>
+    <div className={`w-full max-w-2xl mx-auto py-4 px-4 ${className}`}>
       <div className="relative flex items-start justify-between">
-        {/* Línea horizontal continua centrada exactamente a la altura del punto medio de los círculos (12px) */}
-        <div className="absolute top-3 left-3 right-3 -translate-y-1/2 h-[2px] bg-[#E0E0E0] z-0">
+        {/* Línea horizontal continua centrada exactamente a la altura del punto medio de los círculos (20px) */}
+        <div className="absolute top-5 left-5 right-5 -translate-y-1/2 h-[3px] bg-[#E0E0E0] z-0">
           <div
             className="h-full bg-[#3F2581] transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
 
-        {/* Nodos de cada paso: círculo pequeño con número y etiqueta por debajo */}
+        {/* Nodos de cada paso: círculo con número y etiqueta por debajo */}
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStep;
           const isActive = idx === currentStep;
@@ -50,24 +50,24 @@ export const Stepper: React.FC<StepperProps> = ({
                 onStepClick && isCompleted ? 'cursor-pointer' : 'cursor-default'
               }`}
             >
-              {/* Círculo 1, 2, 3 más pequeño */}
+              {/* Círculo 1, 2, 3 */}
               <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] transition-all shrink-0 ${
+                className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all shrink-0 ${
                   isActive
-                    ? 'bg-[#3F2581] text-white ring-3 ring-[#EADDFF]'
+                    ? 'bg-[#3F2581] text-white ring-4 ring-[#EADDFF]'
                     : isCompleted
                     ? 'bg-[#3F2581] text-white'
                     : 'bg-white border-2 border-[#BDBDBD] text-[#757575]'
                 }`}
               >
-                {isCompleted ? <Icon name="check" size={13} /> : idx + 1}
+                {isCompleted ? <Icon name="check" size={18} /> : idx + 1}
               </div>
 
               {/* Etiqueta por debajo del círculo */}
               <span
-                className={`text-xs mt-1.5 font-medium tracking-tight text-center whitespace-nowrap ${
+                className={`text-xs md:text-sm mt-2 font-semibold tracking-wide text-center whitespace-nowrap ${
                   isActive
-                    ? 'text-[#3F2581] font-semibold'
+                    ? 'text-[#3F2581]'
                     : isCompleted
                     ? 'text-[#4F378A]'
                     : 'text-[#757575]'

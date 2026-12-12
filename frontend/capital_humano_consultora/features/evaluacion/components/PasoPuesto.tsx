@@ -201,6 +201,7 @@ export const PasoPuesto: React.FC<PasoPuestoProps> = ({
           isLoading={isLoadingPreview}
           disabled={isLoadingPuestos || isLoadingCompetencias}
           onClick={onSiguiente}
+          className="!bg-[#3F2581] hover:!bg-[#2F1B66] active:!bg-[#241452]"
         >
           Siguiente
         </Button>

@@ -19,6 +19,8 @@ export interface CandidatosSelectionTableProps {
   emptyDescription?: string;
   emptyIcon?: string;
   footerAction?: React.ReactNode;
+  selectionHint?: string;
+  formatSelectedLabel?: (count: number) => string;
 }
 
 export const CandidatosSelectionTable: React.FC<CandidatosSelectionTableProps> = ({
@@ -35,6 +37,8 @@ export const CandidatosSelectionTable: React.FC<CandidatosSelectionTableProps> =
   emptyDescription,
   emptyIcon = 'search',
   footerAction,
+  selectionHint = 'Seleccione candidatos mediante la casilla de verificación',
+  formatSelectedLabel,
 }) => {
   if (isLoading) {
     return (
@@ -150,10 +154,12 @@ export const CandidatosSelectionTable: React.FC<CandidatosSelectionTableProps> =
           <div className="text-xs text-[#757575] font-medium">
             {selectedIds.length > 0 ? (
               <span className="text-[#3F2581] font-semibold">
-                {selectedIds.length} candidato{selectedIds.length > 1 ? 's' : ''} seleccionado{selectedIds.length > 1 ? 's' : ''}
+                {formatSelectedLabel
+                  ? formatSelectedLabel(selectedIds.length)
+                  : `${selectedIds.length} candidato${selectedIds.length > 1 ? 's' : ''} seleccionado${selectedIds.length > 1 ? 's' : ''}`}
               </span>
             ) : (
-              <span>Seleccione candidatos mediante la casilla de verificación</span>
+              <span>{selectionHint}</span>
             )}
           </div>
           <div>{footerAction}</div>

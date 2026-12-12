@@ -232,13 +232,18 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
       {/* Grilla de Candidatos a evaluar */}
       <section className="bg-white p-6 sm:p-8 rounded-2xl border border-[#D0BCFF] shadow-xs flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg sm:text-xl font-bold text-[#3F2581]">
-              Candidatos a evaluar
-            </h2>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EADDFF] text-[#3F2581]">
-              {candidatosAEvaluar.length}
-            </span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-[#3F2581]">
+                Candidatos a evaluar
+              </h2>
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EADDFF] text-[#3F2581]">
+                {candidatosAEvaluar.length}
+              </span>
+            </div>
+            <p className="text-sm text-[#757575]">
+              Todos los candidatos agregados aquí pasarán a la siguiente etapa al presionar «Siguiente». Solo seleccione si desea quitar alguno.
+            </p>
           </div>
 
           {step1Error && isNoCandidatosError && (
@@ -259,6 +264,10 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
           emptyTitle="No hay candidatos agregados"
           emptyDescription="Seleccione uno o más candidatos de los resultados de búsqueda y presione «Agregar»."
           emptyIcon="groups"
+          selectionHint="Todos los candidatos de esta lista serán evaluados. Seleccione solo si desea quitarlos."
+          formatSelectedLabel={(count) =>
+            `${count} candidato${count > 1 ? 's' : ''} seleccionado${count > 1 ? 's' : ''} para quitar`
+          }
           footerAction={
             <Button
               type="button"
@@ -275,26 +284,18 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
       </section>
 
       {/* Barra de Acciones del Paso 1 */}
-      <div className="flex flex-col gap-2">
-        {step1Error && isNoCandidatosError && (
-          <div className="flex items-center justify-end gap-1.5 text-sm font-semibold text-[#D32F2F] animate-in fade-in duration-150 px-2">
-            <Icon name="error" size={18} className="text-[#D32F2F] shrink-0" />
-            <span>{step1Error.mensajeGeneral || 'Debe seleccionar uno o más candidatos'}</span>
-          </div>
-        )}
-
-        <ActionToolbar align="right">
-          <Button
-            type="button"
-            variant="primary"
-            rightIcon="arrow_forward"
-            isLoading={isValidating}
-            onClick={onSiguiente}
-          >
-            Siguiente
-          </Button>
-        </ActionToolbar>
-      </div>
+      <ActionToolbar align="right">
+        <Button
+          type="button"
+          variant="primary"
+          rightIcon="arrow_forward"
+          isLoading={isValidating}
+          onClick={onSiguiente}
+          className="!bg-[#3F2581] hover:!bg-[#2F1B66] active:!bg-[#241452]"
+        >
+          Siguiente
+        </Button>
+      </ActionToolbar>
     </div>
   );
 };
