@@ -1,8 +1,5 @@
 export const ROUTES = {
   HOME: '/',
-  DEV: {
-    SANDBOX: '/dev/sandbox',
-  },
   EN_DESARROLLO: '/en-desarrollo',
   AUTH: {
     LOGIN: '/',
@@ -13,7 +10,6 @@ export const ROUTES = {
     EVALUACIONES: '/evaluaciones/nueva',
     EVALUACIONES_NUEVA: '/evaluaciones/nueva',
     COMPETENCIAS: '/competencias',
-    COMPETENCIAS_NUEVO: '/competencias/nueva',
     COMPETENCIAS_NUEVA: '/competencias/nueva',
     REPORTES: '/en-desarrollo?modulo=Reportes',
     PREGUNTAS: '/preguntas',
