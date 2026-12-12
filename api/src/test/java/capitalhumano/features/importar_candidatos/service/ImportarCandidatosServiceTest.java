@@ -15,7 +15,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mock.web.MockMultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -67,11 +66,9 @@ class ImportarCandidatosServiceTest {
                 + "GOMEZ;MARIA;38987654;DNI;1995-11-22;M;ARGENTINA;maria.gomez@mail.com;TERCIARIO;False\n"
                 + "LOPEZ;CARLOS;29456789;LE;1982-03-08;H;ARGENTINA;carlos.lopez@mail.com;UNIVERSITARIO;True\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "candidatos_ejemplo.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
+        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(
+                "candidatos_ejemplo.csv", csvContent.getBytes(StandardCharsets.UTF_8)
         );
-
-        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(file);
 
         assertThat(respuesta.candidatosCreados()).isEqualTo(2);
         assertThat(respuesta.candidatosActualizados()).isEqualTo(0);
@@ -105,11 +102,9 @@ class ImportarCandidatosServiceTest {
                 + "NUEVO;UNO;41000001;DNI;1997-01-10;H;ARGENTINA;uno@mail.com;UNIVERSITARIO;False\n"
                 + "NUEVO;DOS;41000002;DNI;1998-02-20;M;ARGENTINA;dos@mail.com;TERCIARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "nuevos.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
+        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(
+                "nuevos.csv", csvContent.getBytes(StandardCharsets.UTF_8)
         );
-
-        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(file);
 
         assertThat(respuesta.candidatosCreados()).isEqualTo(2);
         verify(candidatoRepository).saveAll(candidatosCaptor.capture());
@@ -158,11 +153,9 @@ class ImportarCandidatosServiceTest {
                 + "PEREZ NUEVO;JUAN;35.123.456;DNI;1990-05-14;H;ARGENTINA;nuevo@mail.com;UNIVERSITARIO;False\n"
                 + "GOMEZ;MARIA;38987654;DNI;1995-11-22;M;ARGENTINA;maria.gomez@mail.com;TERCIARIO;True\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "actualizar.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
+        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(
+                "actualizar.csv", csvContent.getBytes(StandardCharsets.UTF_8)
         );
-
-        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(file);
 
         assertThat(respuesta.candidatosCreados()).isEqualTo(0);
         assertThat(respuesta.candidatosActualizados()).isEqualTo(1);
@@ -216,11 +209,9 @@ class ImportarCandidatosServiceTest {
                 + "REACTIVADO;PEDRO;33445566;DNI;1991-01-01;H;ARGENTINA;pedro@mail.com;UNIVERSITARIO;False\n"
                 + "CONTINUA;BAJA;44556677;DNI;1992-02-02;M;ARGENTINA;baja@mail.com;SECUNDARIO;True\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "reactivar.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
+        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(
+                "reactivar.csv", csvContent.getBytes(StandardCharsets.UTF_8)
         );
-
-        ImportacionCandidatosResponseDTO respuesta = service.importarCandidatos(file);
 
         assertThat(respuesta.candidatosCreados()).isEqualTo(0);
         assertThat(respuesta.candidatosActualizados()).isEqualTo(1);
@@ -243,11 +234,7 @@ class ImportarCandidatosServiceTest {
         String csvContent = "Nro candidato;" + HEADER_VALIDO
                 + "1;PEREZ;JUAN;35123456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "con_nro.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> service.importarCandidatos(file))
+        assertThatThrownBy(() -> service.importarCandidatos("con_nro.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El encabezado del archivo CSV es inválido.");
 
@@ -260,11 +247,7 @@ class ImportarCandidatosServiceTest {
         String csvContent = "Apellido,Nombre,Nro documento,Tipo documento,Fecha de nacimiento,Género,Nacionalidad,Email,Escolaridad,Eliminado\n"
                 + "PEREZ,JUAN,35123456,DNI,1990-05-14,H,ARGENTINA,juan.perez@mail.com,UNIVERSITARIO,False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "comas.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> service.importarCandidatos(file))
+        assertThatThrownBy(() -> service.importarCandidatos("comas.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El archivo no utiliza el separador requerido.");
 
@@ -277,11 +260,7 @@ class ImportarCandidatosServiceTest {
         String csvContent = HEADER_VALIDO
                 + "PEREZ;JUAN;35123456;DNI;fecha-mala;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "fecha_invalida.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> service.importarCandidatos(file))
+        assertThatThrownBy(() -> service.importarCandidatos("fecha_invalida.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;
@@ -297,11 +276,7 @@ class ImportarCandidatosServiceTest {
         String csvContent = HEADER_VALIDO
                 + "PEREZ;JUAN;35123456;LIBRETA_CIVICA_MAL;1990-05-14;OTRO;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "enums_mal.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> service.importarCandidatos(file))
+        assertThatThrownBy(() -> service.importarCandidatos("enums_mal.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;
@@ -319,11 +294,7 @@ class ImportarCandidatosServiceTest {
                 + "PEREZ;JUAN;35.123.456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n"
                 + "PEREZ;OTRO;35123456;DNI;1990-05-14;H;ARGENTINA;otro@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "duplicados.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> service.importarCandidatos(file))
+        assertThatThrownBy(() -> service.importarCandidatos("duplicados.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;

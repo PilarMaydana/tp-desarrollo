@@ -7,7 +7,6 @@ import capitalhumano.features.importar_candidatos.exception.CsvImportacionExcept
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockMultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -35,14 +34,7 @@ class CsvCandidatoParserTest {
                 + "PEREZ;JUAN;35.123.456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n"
                 + "GOMEZ;MARIA;ab 123456;PP;1995-11-22;M;ARGENTINA;maria.gomez@mail.com;TERCIARIO;True\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file",
-                "candidatos.csv",
-                "text/csv",
-                csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        List<FilaCandidatoCsvDTO> resultado = parser.parsear(file);
+        List<FilaCandidatoCsvDTO> resultado = parser.parsear("candidatos.csv", csvContent.getBytes(StandardCharsets.UTF_8));
 
         assertThat(resultado).hasSize(2);
 
@@ -72,11 +64,7 @@ class CsvCandidatoParserTest {
         String csvContent = "Nro candidato;" + HEADER_VALIDO
                 + "1;PEREZ;JUAN;35123456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "con_nro.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("con_nro.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El encabezado del archivo CSV es inválido.")
                 .satisfies(ex -> {
@@ -92,11 +80,7 @@ class CsvCandidatoParserTest {
     @Test
     @DisplayName("Debe lanzar excepción si el archivo está vacío")
     void parsear_archivoVacio_lanzaExcepcion() {
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "vacio.csv", "text/csv", new byte[0]
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("vacio.csv", new byte[0]))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El archivo CSV está vacío.");
     }
@@ -104,11 +88,7 @@ class CsvCandidatoParserTest {
     @Test
     @DisplayName("Debe lanzar excepción si el archivo no tiene extensión .csv")
     void parsear_extensionInvalida_lanzaExcepcion() {
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "candidatos.xlsx", "application/vnd.ms-excel", "contenido".getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("candidatos.xlsx", "contenido".getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El archivo debe tener extensión .csv.");
     }
@@ -119,11 +99,7 @@ class CsvCandidatoParserTest {
         String csvContent = "Apellido,Nombre,Nro documento,Tipo documento,Fecha de nacimiento,Género,Nacionalidad,Email,Escolaridad,Eliminado\n"
                 + "PEREZ,JUAN,35123456,DNI,1990-05-14,H,ARGENTINA,juan.perez@mail.com,UNIVERSITARIO,False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "comas.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("comas.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El archivo no utiliza el separador requerido.");
     }
@@ -134,11 +110,7 @@ class CsvCandidatoParserTest {
         String csvContent = "Apellido;Nombre;Nro documento\n"
                 + "PEREZ;JUAN;35123456\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "incompleto.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("incompleto.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .hasMessageContaining("El encabezado del archivo CSV es inválido.");
     }
@@ -149,11 +121,7 @@ class CsvCandidatoParserTest {
         String csvContent = HEADER_VALIDO
                 + "PEREZ;JUAN;35123456;PASAPORTE_INVALIDO;1990-02-31;X;ARGENTINA;emailInvalido;UNIVERSITARIO;TalVez\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "errores.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("errores.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;
@@ -173,11 +141,7 @@ class CsvCandidatoParserTest {
                 + "PEREZ;JUAN;35.123.456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n"
                 + "PEREZ;JUAN CARLOS;35123456;DNI;1990-05-14;H;ARGENTINA;otro@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "duplicados.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("duplicados.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;
@@ -196,11 +160,7 @@ class CsvCandidatoParserTest {
                 + "PEREZ;JUAN;35123456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n"
                 + "GOMEZ;ANA;35123456;PP;1992-08-10;M;ARGENTINA;ana.gomez@mail.com;TERCIARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "distinto_tipo.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        List<FilaCandidatoCsvDTO> resultado = parser.parsear(file);
+        List<FilaCandidatoCsvDTO> resultado = parser.parsear("distinto_tipo.csv", csvContent.getBytes(StandardCharsets.UTF_8));
         assertThat(resultado).hasSize(2);
         assertThat(resultado.get(0).tipoDocumento()).isEqualTo(TipoDocumento.DNI);
         assertThat(resultado.get(1).tipoDocumento()).isEqualTo(TipoDocumento.PP);
@@ -212,11 +172,7 @@ class CsvCandidatoParserTest {
         String csvContent = HEADER_VALIDO
                 + "PEREZ;JUAN;35A23456;DNI;1990-05-14;H;ARGENTINA;juan.perez@mail.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "dni_letras.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("dni_letras.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;
@@ -235,11 +191,7 @@ class CsvCandidatoParserTest {
                 + "ROJAS;LUIS;29456789;LE;1982-03-08;H;chileno;luis.rojas@mail.com;primario;False\n"
                 + "GARCIA;MARIA;31112233;DNI;1988-07-19;M;MÉXICO;maria.garcia@mail.com;TERCIARIO INCOMPLETO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "candidatos_latam.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        List<FilaCandidatoCsvDTO> resultado = parser.parsear(file);
+        List<FilaCandidatoCsvDTO> resultado = parser.parsear("candidatos_latam.csv", csvContent.getBytes(StandardCharsets.UTF_8));
 
         assertThat(resultado).hasSize(4);
         assertThat(resultado.get(0).nacionalidad()).isEqualTo("ARGENTINA");
@@ -261,11 +213,7 @@ class CsvCandidatoParserTest {
         String csvContent = HEADER_VALIDO
                 + "MULLER;HANS;35123456;DNI;1990-05-14;H;ALEMANIA;hans@mail.com;DOCTORADO_FANTASMA;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "invalidos.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
-        );
-
-        assertThatThrownBy(() -> parser.parsear(file))
+        assertThatThrownBy(() -> parser.parsear("invalidos.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;

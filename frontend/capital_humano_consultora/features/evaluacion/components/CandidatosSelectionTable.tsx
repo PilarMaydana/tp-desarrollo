@@ -61,6 +61,11 @@ export const CandidatosSelectionTable: React.FC<CandidatosSelectionTableProps> =
   }
 
   const selectedSet = new Set(selectedIds);
+  const selectableIds = candidatos
+    .filter((c) => !(disabledIds?.has(c.id) ?? false))
+    .map((c) => c.id);
+  const allSelected =
+    selectableIds.length > 0 && selectableIds.every((id) => selectedSet.has(id));
 
   return (
     <div className="w-full overflow-hidden rounded-xl border border-[#D0BCFF] bg-white shadow-xs">
@@ -68,7 +73,16 @@ export const CandidatosSelectionTable: React.FC<CandidatosSelectionTableProps> =
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-[#EADDFF] text-[#3F2581] border-b border-[#D0BCFF]">
-              <th className="px-4 py-3.5 w-12" aria-label="Selección" />
+              <th className="px-4 py-3.5 w-12" aria-label="Selección">
+                {onToggleAll && (
+                  <Checkbox
+                    id={`${idPrefix}-select-all`}
+                    checked={allSelected}
+                    disabled={selectableIds.length === 0}
+                    onChange={onToggleAll}
+                  />
+                )}
+              </th>
               <th className="px-4 py-3.5 text-sm font-bold tracking-wider uppercase text-[#3F2581]">
                 Nro. candidato
               </th>

@@ -7,6 +7,7 @@ import capitalhumano.features.pregunta.gestor.GestorPregunta;
 import capitalhumano.shared.exception.RecursoDuplicadoException;
 import capitalhumano.shared.exception.RecursoNoEncontradoException;
 import capitalhumano.shared.exception.ReglaNegocioException;
+import capitalhumano.shared.exception.ValidacionException;
 import capitalhumano.shared.web.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,11 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -93,7 +92,7 @@ class PreguntaControllerTest {
     @DisplayName("GET /api/preguntas sin criterios de búsqueda retorna 400 Bad Request")
     void buscarPreguntas_sinCriterios_retorna400() throws Exception {
         when(gestorPregunta.buscarPreguntas(any()))
-                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar al menos un criterio de búsqueda"));
+                .thenThrow(new ValidacionException("Debe ingresar al menos un criterio de búsqueda"));
 
         mockMvc.perform(get("/api/preguntas")
                         .accept(MediaType.APPLICATION_JSON))

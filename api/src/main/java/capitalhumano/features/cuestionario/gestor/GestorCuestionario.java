@@ -201,9 +201,7 @@ public class GestorCuestionario {
 
         long segundosRestantes = cuestionario.calcularSegundosRestantes(ahora);
 
-        List<BloqueCuestionario> bloques = cuestionario.getBloques().stream()
-                .sorted(Comparator.comparing(BloqueCuestionario::getNroBloque, Comparator.nullsLast(Comparator.naturalOrder())))
-                .toList();
+        List<BloqueCuestionario> bloques = obtenerBloquesOrdenados(cuestionario);
 
         BloqueCuestionario bloqueActual = bloques.stream()
                 .filter(b -> !Boolean.TRUE.equals(b.getRespondido()))
@@ -283,115 +281,20 @@ public class GestorCuestionario {
         // 2. Delegación en el estado actual (solo EN_PROCESO permite responder bloques)
         cuestionario.responderBloque(ahora);
 
-        // 3. El bloque debe existir (404) y ser el bloque actual (primero no completado -> 422 si ya completado o no es actual)
-        List<BloqueCuestionario> bloquesOrdenados = cuestionario.getBloques().stream()
-                .sorted(Comparator.comparing(BloqueCuestionario::getNroBloque, Comparator.nullsLast(Comparator.naturalOrder())))
-                .toList();
+        // 3. El bloque debe existir (404) y ser el bloque actual pendiente (422)
+        List<BloqueCuestionario> bloquesOrdenados = obtenerBloquesOrdenados(cuestionario);
+        BloqueCuestionario bloqueSolicitado = obtenerBloquePendienteParaResponder(
+                cuestionarioId, bloquesOrdenados, numeroBloque);
 
-        BloqueCuestionario bloqueSolicitado = bloquesOrdenados.stream()
-                .filter(b -> Objects.equals(b.getNroBloque(), numeroBloque))
-                .findFirst()
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "El bloque " + numeroBloque + " del cuestionario " + cuestionarioId + " no existe."
-                ));
-
-        if (Boolean.TRUE.equals(bloqueSolicitado.getRespondido())) {
-            throw new ReglaNegocioException(
-                    "El bloque " + numeroBloque + " ya fue respondido anteriormente."
-            );
-        }
-
-        BloqueCuestionario bloqueActual = bloquesOrdenados.stream()
-                .filter(b -> !Boolean.TRUE.equals(b.getRespondido()))
-                .findFirst()
-                .orElseThrow(() -> new ReglaNegocioException(
-                        "El cuestionario no posee bloques pendientes de responder."
-                ));
-
-        if (!Objects.equals(bloqueActual.getNroBloque(), numeroBloque)) {
-            throw new ReglaNegocioException(
-                    "El bloque " + numeroBloque + " no es el bloque actual pendiente de responder (bloque actual: "
-                            + bloqueActual.getNroBloque() + ")."
-            );
-        }
-
-        // 4. Validar pertenencia de preguntaAsignadaId al bloque y de opcionId a la pregunta
+        // 4-5. Validar pertenencia de preguntas/opciones y completitud del bloque (Flujo 6.A)
         List<PreguntaAsignada> preguntasDelBloque = bloqueSolicitado.getPreguntasAsignadas().stream()
                 .sorted(Comparator.comparing(PreguntaAsignada::getNroOrden, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
-
-        Map<Long, PreguntaAsignada> preguntasPorId = new LinkedHashMap<>();
-        for (PreguntaAsignada pa : preguntasDelBloque) {
-            preguntasPorId.put(pa.getId(), pa);
-        }
-
-        List<RespuestaItemDTO> itemsEnviados = (request != null && request.respuestas() != null)
-                ? request.respuestas()
-                : List.of();
-
-        Set<Long> preguntasProcesadas = new HashSet<>();
-        Map<Long, OpcionRespuesta> opcionesElegidasPorPreguntaId = new LinkedHashMap<>();
-
-        for (RespuestaItemDTO item : itemsEnviados) {
-            if (item == null || item.preguntaAsignadaId() == null) {
-                throw new ReglaNegocioException("Cada respuesta debe indicar una preguntaAsignadaId válida.");
-            }
-            Long preguntaAsignadaId = item.preguntaAsignadaId();
-            if (!preguntasProcesadas.add(preguntaAsignadaId)) {
-                throw new ReglaNegocioException(
-                        "La pregunta asignada " + preguntaAsignadaId + " fue enviada más de una vez."
-                );
-            }
-
-            PreguntaAsignada preguntaAsignada = preguntasPorId.get(preguntaAsignadaId);
-            if (preguntaAsignada == null) {
-                throw new ReglaNegocioException(
-                        "La pregunta asignada " + preguntaAsignadaId + " no pertenece al bloque " + numeroBloque + "."
-                );
-            }
-
-            if (item.opcionId() != null) {
-                OpcionRespuesta opcionElegida = buscarOpcionDePregunta(preguntaAsignada, item.opcionId())
-                        .orElseThrow(() -> new ReglaNegocioException(
-                                "La opción de respuesta " + item.opcionId()
-                                        + " no pertenece a la pregunta asignada " + preguntaAsignadaId + "."
-                        ));
-                opcionesElegidasPorPreguntaId.put(preguntaAsignadaId, opcionElegida);
-            }
-        }
-
-        // 5. Flujo 6.A: verificar que todas las preguntas del bloque hayan sido respondidas
-        List<ValidacionException.DetalleError> faltantes = new ArrayList<>();
-        for (PreguntaAsignada pa : preguntasDelBloque) {
-            if (!opcionesElegidasPorPreguntaId.containsKey(pa.getId())) {
-                faltantes.add(new ValidacionException.DetalleError(
-                        String.valueOf(pa.getId()),
-                        "Debe responder la pregunta N.° " + pa.getNroOrden()
-                                + " (preguntaAsignadaId: " + pa.getId() + ")."
-                ));
-            }
-        }
-
-        if (!faltantes.isEmpty()) {
-            throw new ValidacionException(
-                    "Debe responder todas las preguntas del bloque antes de continuar.",
-                    faltantes
-            );
-        }
+        Map<Long, OpcionRespuesta> opcionesElegidasPorPreguntaId = validarYMapearRespuestasBloque(
+                numeroBloque, preguntasDelBloque, request);
 
         // 6. Paso 7: guardar respuestas del bloque y marcar bloque como completado
-        for (PreguntaAsignada pa : preguntasDelBloque) {
-            OpcionRespuesta opcionElegida = opcionesElegidasPorPreguntaId.get(pa.getId());
-            if (pa.getRespuestaCandidato() != null) {
-                pa.getRespuestaCandidato().setOpcionElegida(opcionElegida);
-                pa.getRespuestaCandidato().setFechaRespuesta(ahora);
-            } else {
-                pa.setRespuestaCandidato(new RespuestaCandidato(pa, opcionElegida, ahora));
-            }
-        }
-        bloqueSolicitado.setRespondido(Boolean.TRUE);
-        bloqueSolicitado.setFechaRespuesta(ahora);
-        cuestionario.setUltimoBloqueRespondido(bloqueSolicitado.getNroBloque());
+        aplicarRespuestasAlBloque(cuestionario, bloqueSolicitado, preguntasDelBloque, opcionesElegidasPorPreguntaId, ahora);
 
         // 7. Verificar si quedan más bloques (Flujo 8.A) o es el último bloque (Paso 8)
         Optional<BloqueCuestionario> bloqueSiguienteOpt = bloquesOrdenados.stream()
@@ -411,19 +314,7 @@ public class GestorCuestionario {
         }
 
         // Paso 8: último bloque -> calcular y guardar resultados, cerrar cuestionario en estado COMPLETO
-        Puesto puestoConCaracteristicas = resolverPuestoConCaracteristicas(cuestionario);
-        Resultado resultado = calculadorResultados.calcular(cuestionario, puestoConCaracteristicas, ahora);
-
-        cuestionario.finalizar(ahora);
-
-        cuestionarioDAO.save(cuestionario);
-        if (resultadoDAO != null) {
-            resultadoDAO.save(resultado);
-        }
-
-        log.info("Cuestionario ID {} completado con éxito por candidato ID {}; resultado persistido.",
-                cuestionario.getId(), contextoSeguridad.obtenerCandidatoActual());
-        return ResponderBloqueResponseDTO.cuestionarioCompletado();
+        return finalizarYCalcularResultado(cuestionario, ahora);
     }
 
     // =========================================================================
@@ -446,12 +337,7 @@ public class GestorCuestionario {
             return List.of();
         }
 
-        List<Long> competenciaIdsActivas = caracteristicas.stream()
-                .map(CaracteristicaPuesto::getCompetencia)
-                .filter(c -> c != null && !Boolean.TRUE.equals(c.getEliminado()) && c.getId() != null)
-                .map(Competencia::getId)
-                .distinct()
-                .toList();
+        List<Long> competenciaIdsActivas = extraerCompetenciaIdsActivas(puesto);
 
         Map<Long, List<Factor>> factoresPorCompetencia = cargarFactoresActivosPorCompetencia(competenciaIdsActivas);
 
@@ -493,17 +379,7 @@ public class GestorCuestionario {
             throw new IllegalStateException("La cantidad de preguntas por factor debe ser como mínimo 2.");
         }
 
-        List<CaracteristicaPuesto> caracteristicas = puesto.getCaracteristicas();
-        if (caracteristicas == null || caracteristicas.isEmpty()) {
-            return List.of();
-        }
-
-        List<Long> competenciaIds = caracteristicas.stream()
-                .map(CaracteristicaPuesto::getCompetencia)
-                .filter(c -> c != null && !Boolean.TRUE.equals(c.getEliminado()) && c.getId() != null)
-                .map(Competencia::getId)
-                .distinct()
-                .toList();
+        List<Long> competenciaIds = extraerCompetenciaIdsActivas(puesto);
 
         if (competenciaIds.isEmpty()) {
             return List.of();
@@ -570,6 +446,157 @@ public class GestorCuestionario {
     // Helpers privados
     // =========================================================================
 
+    private List<BloqueCuestionario> obtenerBloquesOrdenados(Cuestionario cuestionario) {
+        return cuestionario.getBloques().stream()
+                .sorted(Comparator.comparing(BloqueCuestionario::getNroBloque, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+    }
+
+    private BloqueCuestionario obtenerBloquePendienteParaResponder(Long cuestionarioId,
+                                                                   List<BloqueCuestionario> bloquesOrdenados,
+                                                                   Integer numeroBloque) {
+        BloqueCuestionario bloqueSolicitado = bloquesOrdenados.stream()
+                .filter(b -> Objects.equals(b.getNroBloque(), numeroBloque))
+                .findFirst()
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "El bloque " + numeroBloque + " del cuestionario " + cuestionarioId + " no existe."
+                ));
+
+        if (Boolean.TRUE.equals(bloqueSolicitado.getRespondido())) {
+            throw new ReglaNegocioException(
+                    "El bloque " + numeroBloque + " ya fue respondido anteriormente."
+            );
+        }
+
+        BloqueCuestionario bloqueActual = bloquesOrdenados.stream()
+                .filter(b -> !Boolean.TRUE.equals(b.getRespondido()))
+                .findFirst()
+                .orElseThrow(() -> new ReglaNegocioException(
+                        "El cuestionario no posee bloques pendientes de responder."
+                ));
+
+        if (!Objects.equals(bloqueActual.getNroBloque(), numeroBloque)) {
+            throw new ReglaNegocioException(
+                    "El bloque " + numeroBloque + " no es el bloque actual pendiente de responder (bloque actual: "
+                            + bloqueActual.getNroBloque() + ")."
+            );
+        }
+
+        return bloqueSolicitado;
+    }
+
+    private Map<Long, OpcionRespuesta> validarYMapearRespuestasBloque(Integer numeroBloque,
+                                                                       List<PreguntaAsignada> preguntasDelBloque,
+                                                                       ResponderBloqueRequestDTO request) {
+        Map<Long, PreguntaAsignada> preguntasPorId = new LinkedHashMap<>();
+        for (PreguntaAsignada pa : preguntasDelBloque) {
+            preguntasPorId.put(pa.getId(), pa);
+        }
+
+        List<RespuestaItemDTO> itemsEnviados = (request != null && request.respuestas() != null)
+                ? request.respuestas()
+                : List.of();
+
+        Set<Long> preguntasProcesadas = new HashSet<>();
+        Map<Long, OpcionRespuesta> opcionesElegidasPorPreguntaId = new LinkedHashMap<>();
+
+        for (RespuestaItemDTO item : itemsEnviados) {
+            if (item == null || item.preguntaAsignadaId() == null) {
+                throw new ReglaNegocioException("Cada respuesta debe indicar una preguntaAsignadaId válida.");
+            }
+            Long preguntaAsignadaId = item.preguntaAsignadaId();
+            if (!preguntasProcesadas.add(preguntaAsignadaId)) {
+                throw new ReglaNegocioException(
+                        "La pregunta asignada " + preguntaAsignadaId + " fue enviada más de una vez."
+                );
+            }
+
+            PreguntaAsignada preguntaAsignada = preguntasPorId.get(preguntaAsignadaId);
+            if (preguntaAsignada == null) {
+                throw new ReglaNegocioException(
+                        "La pregunta asignada " + preguntaAsignadaId + " no pertenece al bloque " + numeroBloque + "."
+                );
+            }
+
+            if (item.opcionId() != null) {
+                OpcionRespuesta opcionElegida = buscarOpcionDePregunta(preguntaAsignada, item.opcionId())
+                        .orElseThrow(() -> new ReglaNegocioException(
+                                "La opción de respuesta " + item.opcionId()
+                                        + " no pertenece a la pregunta asignada " + preguntaAsignadaId + "."
+                        ));
+                opcionesElegidasPorPreguntaId.put(preguntaAsignadaId, opcionElegida);
+            }
+        }
+
+        List<ValidacionException.DetalleError> faltantes = new ArrayList<>();
+        for (PreguntaAsignada pa : preguntasDelBloque) {
+            if (!opcionesElegidasPorPreguntaId.containsKey(pa.getId())) {
+                faltantes.add(new ValidacionException.DetalleError(
+                        String.valueOf(pa.getId()),
+                        "Debe responder la pregunta N.° " + pa.getNroOrden()
+                                + " (preguntaAsignadaId: " + pa.getId() + ")."
+                ));
+            }
+        }
+
+        if (!faltantes.isEmpty()) {
+            throw new ValidacionException(
+                    "Debe responder todas las preguntas del bloque antes de continuar.",
+                    faltantes
+            );
+        }
+
+        return opcionesElegidasPorPreguntaId;
+    }
+
+    private void aplicarRespuestasAlBloque(Cuestionario cuestionario,
+                                           BloqueCuestionario bloqueSolicitado,
+                                           List<PreguntaAsignada> preguntasDelBloque,
+                                           Map<Long, OpcionRespuesta> opcionesElegidasPorPreguntaId,
+                                           LocalDateTime ahora) {
+        for (PreguntaAsignada pa : preguntasDelBloque) {
+            OpcionRespuesta opcionElegida = opcionesElegidasPorPreguntaId.get(pa.getId());
+            if (pa.getRespuestaCandidato() != null) {
+                pa.getRespuestaCandidato().setOpcionElegida(opcionElegida);
+                pa.getRespuestaCandidato().setFechaRespuesta(ahora);
+            } else {
+                pa.setRespuestaCandidato(new RespuestaCandidato(pa, opcionElegida, ahora));
+            }
+        }
+        bloqueSolicitado.setRespondido(Boolean.TRUE);
+        bloqueSolicitado.setFechaRespuesta(ahora);
+        cuestionario.setUltimoBloqueRespondido(bloqueSolicitado.getNroBloque());
+    }
+
+    private ResponderBloqueResponseDTO finalizarYCalcularResultado(Cuestionario cuestionario, LocalDateTime ahora) {
+        Puesto puestoConCaracteristicas = resolverPuestoConCaracteristicas(cuestionario);
+        Resultado resultado = calculadorResultados.calcular(cuestionario, puestoConCaracteristicas, ahora);
+
+        cuestionario.finalizar(ahora);
+
+        cuestionarioDAO.save(cuestionario);
+        if (resultadoDAO != null) {
+            resultadoDAO.save(resultado);
+        }
+
+        log.info("Cuestionario ID {} completado con éxito por candidato ID {}; resultado persistido.",
+                cuestionario.getId(), contextoSeguridad.obtenerCandidatoActual());
+        return ResponderBloqueResponseDTO.cuestionarioCompletado();
+    }
+
+    private List<Long> extraerCompetenciaIdsActivas(Puesto puesto) {
+        List<CaracteristicaPuesto> caracteristicas = puesto.getCaracteristicas();
+        if (caracteristicas == null || caracteristicas.isEmpty()) {
+            return List.of();
+        }
+        return caracteristicas.stream()
+                .map(CaracteristicaPuesto::getCompetencia)
+                .filter(c -> c != null && !Boolean.TRUE.equals(c.getEliminado()) && c.getId() != null)
+                .map(Competencia::getId)
+                .distinct()
+                .toList();
+    }
+
     private Cuestionario obtenerCuestionarioDelCandidatoActual(Long cuestionarioId) {
         Long candidatoActualId = contextoSeguridad.obtenerCandidatoActual();
         return cuestionarioDAO.findByIdAndCandidatoIdConPuesto(cuestionarioId, candidatoActualId)
@@ -577,17 +604,11 @@ public class GestorCuestionario {
     }
 
     private void armarBloquesSiFaltan(Cuestionario cuestionario) {
-        Puesto puesto = resolverPuesto(cuestionario);
-        if (puesto == null || puesto.getId() == null) {
+        Puesto puestoConCaracteristicas = resolverPuestoConCaracteristicas(cuestionario);
+        if (puestoConCaracteristicas == null || puestoConCaracteristicas.getId() == null) {
             throw new ReglaNegocioException(
                     "El cuestionario no tiene un puesto asociado con competencias evaluables."
             );
-        }
-
-        Puesto puestoConCaracteristicas = puesto;
-        if ((puesto.getCaracteristicas() == null || puesto.getCaracteristicas().isEmpty()) && puestoDAO != null) {
-            puestoConCaracteristicas = puestoDAO.findByIdActivaConCaracteristicas(puesto.getId())
-                    .orElse(puesto);
         }
 
         List<Pregunta> seleccionadas = seleccionarPreguntas(puestoConCaracteristicas);

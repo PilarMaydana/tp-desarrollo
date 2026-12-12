@@ -14,12 +14,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -45,7 +45,7 @@ class ImportarCandidatosControllerTest {
     @DisplayName("POST /api/candidatos/importar con archivo válido retorna HTTP 200 y contadores")
     void importarCandidatos_valido_retorna200() throws Exception {
         ImportacionCandidatosResponseDTO respuesta = new ImportacionCandidatosResponseDTO(15, 4, 2);
-        when(service.importarCandidatos(any(MultipartFile.class))).thenReturn(respuesta);
+        when(service.importarCandidatos(anyString(), any(byte[].class))).thenReturn(respuesta);
 
         MockMultipartFile file = new MockMultipartFile(
                 "file", "candidatos.csv", "text/csv", "contenido-csv".getBytes(StandardCharsets.UTF_8)
@@ -65,7 +65,7 @@ class ImportarCandidatosControllerTest {
                 new DetalleErrorFilaDTO(2, "Tipo documento", "Tipo de documento inválido: 'PASAPORTE'. Valores permitidos: DNI, LE, LC, PP."),
                 new DetalleErrorFilaDTO(3, "Fecha de nacimiento", "Fecha de nacimiento inválida: '1990-02-31'.")
         );
-        when(service.importarCandidatos(any(MultipartFile.class)))
+        when(service.importarCandidatos(anyString(), any(byte[].class)))
                 .thenThrow(new CsvImportacionException("El archivo CSV contiene errores de formato o validación.", detalles));
 
         MockMultipartFile file = new MockMultipartFile(

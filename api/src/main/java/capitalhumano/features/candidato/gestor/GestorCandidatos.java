@@ -30,9 +30,11 @@ import capitalhumano.shared.exception.ReglaNegocioException;
 import capitalhumano.shared.security.ContextoSeguridad;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -72,7 +74,9 @@ public class GestorCandidatos {
     private final ConfiguracionEvaluacionProvider configuracionEvaluacionProvider;
     private final ExportadorExcelEvaluacion exportadorExcelEvaluacion;
     private final ContextoSeguridad contextoSeguridad;
+    private final Clock clock;
 
+    @Autowired
     public GestorCandidatos(CandidatoDAO candidatoDAO,
                             PuestoDAO puestoDAO,
                             CuestionarioDAO cuestionarioDAO,
@@ -81,7 +85,8 @@ public class GestorCandidatos {
                             GeneradorClaveAcceso generadorClaveAcceso,
                             ConfiguracionEvaluacionProvider configuracionEvaluacionProvider,
                             ExportadorExcelEvaluacion exportadorExcelEvaluacion,
-                            ContextoSeguridad contextoSeguridad) {
+                            ContextoSeguridad contextoSeguridad,
+                            Clock clock) {
         this.candidatoDAO = candidatoDAO;
         this.puestoDAO = puestoDAO;
         this.cuestionarioDAO = cuestionarioDAO;
@@ -91,6 +96,23 @@ public class GestorCandidatos {
         this.configuracionEvaluacionProvider = configuracionEvaluacionProvider;
         this.exportadorExcelEvaluacion = exportadorExcelEvaluacion;
         this.contextoSeguridad = contextoSeguridad;
+        this.clock = clock != null ? clock : Clock.systemDefaultZone();
+    }
+
+    /**
+     * Constructor de compatibilidad para pruebas unitarias existentes.
+     */
+    public GestorCandidatos(CandidatoDAO candidatoDAO,
+                            PuestoDAO puestoDAO,
+                            CuestionarioDAO cuestionarioDAO,
+                            EvaluacionDAO evaluacionDAO,
+                            GestorCuestionario gestorCuestionario,
+                            GeneradorClaveAcceso generadorClaveAcceso,
+                            ConfiguracionEvaluacionProvider configuracionEvaluacionProvider,
+                            ExportadorExcelEvaluacion exportadorExcelEvaluacion,
+                            ContextoSeguridad contextoSeguridad) {
+        this(candidatoDAO, puestoDAO, cuestionarioDAO, evaluacionDAO, gestorCuestionario, generadorClaveAcceso,
+                configuracionEvaluacionProvider, exportadorExcelEvaluacion, contextoSeguridad, Clock.systemDefaultZone());
     }
 
     /**
@@ -219,11 +241,7 @@ public class GestorCandidatos {
      */
     @Transactional(readOnly = true)
     public PrevisualizacionEvaluacionDTO previsualizarEvaluacion(PrevisualizarEvaluacionRequestDTO request) {
-        if (request == null || request.puestoId() == null) {
-            throw new ReglaNegocioException("Debe seleccionar una función o puesto");
-        }
-
-        Puesto puesto = obtenerPuestoActivo(request.puestoId());
+        Puesto puesto = obtenerPuestoParaSolicitud(request != null ? request.puestoId() : null);
         validarCompetenciasEvaluables(puesto);
         List<Candidato> candidatos = resolverYValidarCandidatos(request.candidatoIds());
 
@@ -261,22 +279,19 @@ public class GestorCandidatos {
      */
     @Transactional
     public EvaluacionCreadaDTO evaluarCandidatos(CrearEvaluacionRequestDTO request) {
-        if (request == null || request.puestoId() == null) {
-            throw new ReglaNegocioException("Debe seleccionar una función o puesto");
-        }
+        Puesto puesto = obtenerPuestoParaSolicitud(request != null ? request.puestoId() : null);
 
         Long consultorId = contextoSeguridad.getUsuarioActualId();
         log.info("Iniciando creación de evaluación para puesto ID {} por consultor ID {}",
                 request.puestoId(), consultorId);
 
         // Re-validación atómica de las reglas 9.A y 6.A dentro de la transacción
-        Puesto puesto = obtenerPuestoActivo(request.puestoId());
         validarCompetenciasEvaluables(puesto);
         List<Candidato> candidatos = resolverYValidarCandidatos(request.candidatoIds());
 
         int tiempoMaximoMinutos = configuracionEvaluacionProvider.getTiempoMaximoMinutos();
         int cantidadPreguntasPorBloque = configuracionEvaluacionProvider.getCantidadPreguntasPorBloque();
-        LocalDateTime ahora = LocalDateTime.now();
+        LocalDateTime ahora = LocalDateTime.now(clock);
 
         Evaluacion evaluacion = new Evaluacion(
                 puesto,
@@ -323,6 +338,13 @@ public class GestorCandidatos {
         return exportadorExcelEvaluacion.exportar(evaluacion);
     }
 
+    private Puesto obtenerPuestoParaSolicitud(Long puestoId) {
+        if (puestoId == null) {
+            throw new ReglaNegocioException("Debe seleccionar una función o puesto");
+        }
+        return obtenerPuestoActivo(puestoId);
+    }
+
     private Puesto obtenerPuestoActivo(Long puestoId) {
         return puestoDAO.findByIdActivaConCaracteristicas(puestoId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Puesto", puestoId));
@@ -357,30 +379,8 @@ public class GestorCandidatos {
         );
 
         if (!bloqueantes.isEmpty()) {
-            Map<Long, Cuestionario> bloqueantePorCandidato = new LinkedHashMap<>();
-            for (Cuestionario c : bloqueantes) {
-                if (c.getCandidato() != null && c.getCandidato().getId() != null) {
-                    bloqueantePorCandidato.putIfAbsent(c.getCandidato().getId(), c);
-                }
-            }
-
-            List<ReglaNegocioException.DetalleError> detalles = new ArrayList<>();
-            for (Long id : idsUnicos) {
-                Cuestionario cuestionarioBloqueante = bloqueantePorCandidato.get(id);
-                if (cuestionarioBloqueante != null) {
-                    Candidato cand = cuestionarioBloqueante.getCandidato();
-                    String nro = cand.getNroCandidato() != null ? cand.getNroCandidato() : String.valueOf(cand.getId());
-                    String descripcion = String.format(
-                            "Nro. %s - %s, %s (Estado: %s)",
-                            nro,
-                            cand.getApellido(),
-                            cand.getNombre(),
-                            cuestionarioBloqueante.getEstado().name()
-                    );
-                    detalles.add(new ReglaNegocioException.DetalleError("candidato:" + nro, descripcion));
-                }
-            }
-
+            List<ReglaNegocioException.DetalleError> detalles =
+                    construirErroresCandidatosBloqueados(idsUnicos, bloqueantes);
             throw new ReglaNegocioException(
                     "Existen candidatos que poseen cuestionarios activos o en proceso y no pueden ser evaluados nuevamente",
                     detalles
@@ -390,6 +390,35 @@ public class GestorCandidatos {
         return idsUnicos.stream()
                 .map(porId::get)
                 .toList();
+    }
+
+    private List<ReglaNegocioException.DetalleError> construirErroresCandidatosBloqueados(
+            Set<Long> idsUnicos,
+            List<Cuestionario> bloqueantes) {
+        Map<Long, Cuestionario> bloqueantePorCandidato = new LinkedHashMap<>();
+        for (Cuestionario c : bloqueantes) {
+            if (c.getCandidato() != null && c.getCandidato().getId() != null) {
+                bloqueantePorCandidato.putIfAbsent(c.getCandidato().getId(), c);
+            }
+        }
+
+        List<ReglaNegocioException.DetalleError> detalles = new ArrayList<>();
+        for (Long id : idsUnicos) {
+            Cuestionario cuestionarioBloqueante = bloqueantePorCandidato.get(id);
+            if (cuestionarioBloqueante != null) {
+                Candidato cand = cuestionarioBloqueante.getCandidato();
+                String nro = cand.getNroCandidato() != null ? cand.getNroCandidato() : String.valueOf(cand.getId());
+                String descripcion = String.format(
+                        "Nro. %s - %s, %s (Estado: %s)",
+                        nro,
+                        cand.getApellido(),
+                        cand.getNombre(),
+                        cuestionarioBloqueante.getEstado().name()
+                );
+                detalles.add(new ReglaNegocioException.DetalleError("candidato:" + nro, descripcion));
+            }
+        }
+        return detalles;
     }
 
     private String resolverClaveAcceso(Long candidatoId, Map<Long, String> clavesSugeridas) {

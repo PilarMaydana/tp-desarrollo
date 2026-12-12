@@ -15,6 +15,7 @@ import capitalhumano.features.pregunta.model.Pregunta;
 import capitalhumano.shared.exception.RecursoDuplicadoException;
 import capitalhumano.shared.exception.RecursoNoEncontradoException;
 import capitalhumano.shared.exception.ReglaNegocioException;
+import capitalhumano.shared.exception.ValidacionException;
 import capitalhumano.shared.security.ContextoSeguridad;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,8 +24,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -71,8 +70,8 @@ class GestorPreguntaTest {
         PreguntaFiltroDTO filtroVacio = new PreguntaFiltroDTO(null, "", "   ");
 
         assertThatThrownBy(() -> gestorPregunta.buscarPreguntas(filtroVacio))
-                .isInstanceOf(ResponseStatusException.class)
-                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+                .isInstanceOf(ValidacionException.class)
+                .hasMessage("Debe ingresar al menos un criterio de búsqueda");
 
         verify(preguntaDAO, never()).buscarConFiltros(any(), any(), any());
     }

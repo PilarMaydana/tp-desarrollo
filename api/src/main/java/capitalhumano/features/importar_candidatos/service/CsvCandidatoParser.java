@@ -8,9 +8,9 @@ import capitalhumano.features.importar_candidatos.dto.ErrorImportacionDTO.Detall
 import capitalhumano.features.importar_candidatos.dto.FilaCandidatoCsvDTO;
 import capitalhumano.features.importar_candidatos.exception.CsvImportacionException;
 import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -97,21 +97,21 @@ public class CsvCandidatoParser {
     }
 
     /**
-     * Parsea y valida completamente un archivo CSV en memoria.
+     * Parsea y valida completamente un archivo CSV en memoria sin depender de tipos web.
      *
-     * @param file archivo recibido por HTTP multipart
+     * @param nombreArchivo nombre original del archivo (debe terminar en {@code .csv})
+     * @param contenido     contenido binario del archivo CSV
      * @return lista de filas validadas y tipadas
      * @throws CsvImportacionException si se detecta cualquier error estructural o de fila
      */
-    public List<FilaCandidatoCsvDTO> parsear(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
+    public List<FilaCandidatoCsvDTO> parsear(String nombreArchivo, byte[] contenido) {
+        if (contenido == null || contenido.length == 0) {
             throw new CsvImportacionException(
                     "El archivo CSV está vacío.",
                     List.of(new DetalleErrorFilaDTO(null, "file", "El archivo CSV está vacío."))
             );
         }
 
-        String nombreArchivo = file.getOriginalFilename();
         if (nombreArchivo == null || !nombreArchivo.toLowerCase(Locale.ROOT).endsWith(".csv")) {
             throw new CsvImportacionException(
                     "El archivo debe tener extensión .csv.",
@@ -119,7 +119,7 @@ public class CsvCandidatoParser {
             );
         }
 
-        try (InputStream is = file.getInputStream()) {
+        try (InputStream is = new ByteArrayInputStream(contenido)) {
             return parsearInputStream(is);
         } catch (IOException e) {
             throw new CsvImportacionException(

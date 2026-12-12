@@ -14,14 +14,13 @@ import capitalhumano.features.pregunta.model.Pregunta;
 import capitalhumano.shared.exception.RecursoDuplicadoException;
 import capitalhumano.shared.exception.RecursoNoEncontradoException;
 import capitalhumano.shared.exception.ReglaNegocioException;
+import capitalhumano.shared.exception.ValidacionException;
 import capitalhumano.shared.security.ContextoSeguridad;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -63,12 +62,12 @@ public class GestorPregunta {
      *
      * @param filtro criterios de búsqueda
      * @return lista de preguntas encontradas
-     * @throws ResponseStatusException HTTP 400 si no se ingresó ningún criterio
+     * @throws ValidacionException si no se ingresó ningún criterio
      */
     @Transactional(readOnly = true)
     public List<PreguntaDTO> buscarPreguntas(PreguntaFiltroDTO filtro) {
         if (filtro == null || !filtro.tieneCriterio()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar al menos un criterio de búsqueda");
+            throw new ValidacionException("Debe ingresar al menos un criterio de búsqueda");
         }
 
         String comp = (filtro.getCompetencia() != null && !filtro.getCompetencia().isBlank())
@@ -114,12 +113,10 @@ public class GestorPregunta {
         // 1. Obtener y validar el Factor
         Factor factor = resolverFactor(dto);
 
-        // 2. Normalización de campos
+        // 2. Normalización y validación de campos
         String nombre = dto.getNombre() != null ? dto.getNombre().trim() : "";
         String enunciado = dto.getEnunciado() != null ? dto.getEnunciado().trim() : "";
-        String descripcion = (dto.getDescripcion() != null && !dto.getDescripcion().isBlank())
-                ? dto.getDescripcion().trim()
-                : null;
+        String descripcion = normalizarDescripcion(dto.getDescripcion(), false);
 
         if (nombre.isBlank()) {
             throw new ReglaNegocioException("El nombre es obligatorio");
@@ -139,53 +136,18 @@ public class GestorPregunta {
             throw new RecursoDuplicadoException("Ya existe una pregunta con el enunciado '" + enunciado + "' para el factor seleccionado");
         }
 
-        // 4. Validar ponderaciones (deben ser >= 0 y sumar exactamente 10.0)
-        double sumaPonderaciones = 0.0;
-        for (OpcionRespuestaDTO opcionDTO : dto.getOpciones()) {
-            if (opcionDTO.getPonderacion() == null) {
-                throw new ReglaNegocioException("La ponderación es obligatoria para todas las opciones");
-            }
-            if (opcionDTO.getPonderacion() < 0.0) {
-                throw new ReglaNegocioException("La ponderación debe ser mayor o igual a cero");
-            }
-            sumaPonderaciones += opcionDTO.getPonderacion();
-        }
+        // 4. Validar ponderaciones individuales y suma exacta == 10
+        BigDecimal sumaPonderaciones = validarOpcionesIndividuales(dto.getOpciones(), false);
+        validarSumaPonderaciones(sumaPonderaciones, false);
 
-        if (Math.abs(sumaPonderaciones - 10.0) > 0.001) {
-            throw new ReglaNegocioException("La suma de las ponderaciones de las opciones de respuesta debe ser exactamente 10 puntos (suma actual: " + sumaPonderaciones + ")");
-        }
-
-        // 5. Construcción de entidad Pregunta y Opciones
+        // 4. Construcción de entidad Pregunta y Opciones
         Pregunta pregunta = new Pregunta();
         pregunta.setNombre(nombre);
         pregunta.setEnunciado(enunciado);
         pregunta.setDescripcion(descripcion);
         pregunta.setFactor(factor);
         pregunta.setEliminado(false);
-
-        int orden = 1;
-        for (OpcionRespuestaDTO opcionDTO : dto.getOpciones()) {
-            String optNombre = opcionDTO.getNombre() != null ? opcionDTO.getNombre().trim() : "";
-            String optDescripcion = (opcionDTO.getDescripcion() != null && !opcionDTO.getDescripcion().isBlank())
-                    ? opcionDTO.getDescripcion().trim()
-                    : null;
-
-            if (optNombre.isBlank()) {
-                throw new ReglaNegocioException("El nombre de la opción es obligatorio");
-            }
-
-            Integer nroOrden = opcionDTO.getNroOrden() != null ? opcionDTO.getNroOrden() : orden;
-            OpcionRespuesta opcion = new OpcionRespuesta(
-                    null,
-                    pregunta,
-                    optNombre,
-                    optDescripcion,
-                    nroOrden,
-                    opcionDTO.getPonderacion()
-            );
-            pregunta.addOpcion(opcion);
-            orden++;
-        }
+        agregarOpcionesAPregunta(pregunta, dto.getOpciones(), false);
 
         Pregunta guardada = preguntaDAO.save(pregunta);
         log.info("Pregunta creada exitosamente con ID {} y nombre '{}'", guardada.getId(), guardada.getNombre());
@@ -222,9 +184,7 @@ public class GestorPregunta {
         // 1. Normalización de campos literales (trim + mayúsculas)
         String nombre = dto.getNombre() != null ? dto.getNombre().trim().toUpperCase(Locale.ROOT) : "";
         String enunciado = dto.getEnunciado() != null ? dto.getEnunciado().trim().toUpperCase(Locale.ROOT) : "";
-        String descripcion = (dto.getDescripcion() != null && !dto.getDescripcion().isBlank())
-                ? dto.getDescripcion().trim().toUpperCase(Locale.ROOT)
-                : null;
+        String descripcion = normalizarDescripcion(dto.getDescripcion(), true);
 
         if (nombre.isBlank()) {
             throw new ReglaNegocioException("El nombre de la pregunta es obligatorio");
@@ -237,28 +197,7 @@ public class GestorPregunta {
         }
 
         // 2. Validar opciones individuales y acumular ponderaciones con BigDecimal
-        BigDecimal sumaPonderaciones = BigDecimal.ZERO;
-        for (OpcionRespuestaDTO opcionDTO : dto.getOpciones()) {
-            if (opcionDTO == null) {
-                throw new ReglaNegocioException("Cada opción de respuesta es obligatoria");
-            }
-            String optNombre = opcionDTO.getNombre() != null ? opcionDTO.getNombre().trim() : "";
-            if (optNombre.isBlank()) {
-                throw new ReglaNegocioException("El nombre de la opción es obligatorio");
-            }
-            Double valorPonderacion = opcionDTO.getPonderacion();
-            if (valorPonderacion == null) {
-                throw new ReglaNegocioException("La ponderación es obligatoria para todas las opciones");
-            }
-            if (Double.isNaN(valorPonderacion) || Double.isInfinite(valorPonderacion)) {
-                throw new ReglaNegocioException("La ponderación debe ser un número válido");
-            }
-            BigDecimal ponderacion = BigDecimal.valueOf(valorPonderacion);
-            if (ponderacion.compareTo(BigDecimal.ZERO) < 0) {
-                throw new ReglaNegocioException("La ponderación debe ser mayor o igual a cero");
-            }
-            sumaPonderaciones = sumaPonderaciones.add(ponderacion);
-        }
+        BigDecimal sumaPonderaciones = validarOpcionesIndividuales(dto.getOpciones(), true);
 
         // 3. Validar unicidad de nombre y enunciado en el mismo factor (excluyendo la propia pregunta)
         Long factorId = existente.getFactor().getId();
@@ -282,13 +221,9 @@ public class GestorPregunta {
         }
 
         // 4. Validar suma exacta de ponderaciones == 10 (BigDecimal)
-        if (sumaPonderaciones.compareTo(SUMA_PONDERACIONES_REQUERIDA) != 0) {
-            throw new ReglaNegocioException(
-                    "La suma de las ponderaciones de las opciones de respuesta debe ser exactamente 10 puntos (suma actual: "
-                            + sumaPonderaciones.stripTrailingZeros().toPlainString() + ")");
-        }
+        validarSumaPonderaciones(sumaPonderaciones, true);
 
-        // 5. Aplicar cambios en la entidad (Competencia y Factor permanecen intactos)
+        // 4. Aplicar cambios en la entidad (Competencia y Factor permanecen intactos)
         existente.setNombre(nombre);
         existente.setEnunciado(enunciado);
         existente.setDescripcion(descripcion);
@@ -296,26 +231,7 @@ public class GestorPregunta {
         // Reemplazo completo de opciones con flush intermedio para evitar conflictos UNIQUE (pregunta, nro_orden)
         existente.clearOpciones();
         preguntaDAO.flush();
-
-        int orden = 1;
-        for (OpcionRespuestaDTO opcionDTO : dto.getOpciones()) {
-            String optNombre = opcionDTO.getNombre().trim().toUpperCase(Locale.ROOT);
-            String optDescripcion = (opcionDTO.getDescripcion() != null && !opcionDTO.getDescripcion().isBlank())
-                    ? opcionDTO.getDescripcion().trim().toUpperCase(Locale.ROOT)
-                    : null;
-            Integer nroOrden = opcionDTO.getNroOrden() != null ? opcionDTO.getNroOrden() : orden;
-
-            OpcionRespuesta opcion = new OpcionRespuesta(
-                    null,
-                    existente,
-                    optNombre,
-                    optDescripcion,
-                    nroOrden,
-                    opcionDTO.getPonderacion()
-            );
-            existente.addOpcion(opcion);
-            orden++;
-        }
+        agregarOpcionesAPregunta(existente, dto.getOpciones(), true);
 
         Pregunta actualizada = preguntaDAO.save(existente);
         log.info("Pregunta ID {} modificada exitosamente", actualizada.getId());
@@ -363,6 +279,78 @@ public class GestorPregunta {
                 .filter(f -> !Boolean.TRUE.equals(f.getEliminado()))
                 .map(this::aFactorDTO)
                 .toList();
+    }
+
+    private String normalizarDescripcion(String raw, boolean mayusculas) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String limpia = raw.trim();
+        return mayusculas ? limpia.toUpperCase(Locale.ROOT) : limpia;
+    }
+
+    private BigDecimal validarOpcionesIndividuales(List<OpcionRespuestaDTO> opciones, boolean exigirNombreOpcion) {
+        BigDecimal sumaPonderaciones = BigDecimal.ZERO;
+        for (OpcionRespuestaDTO opcionDTO : opciones) {
+            if (opcionDTO == null) {
+                throw new ReglaNegocioException("Cada opción de respuesta es obligatoria");
+            }
+            if (exigirNombreOpcion) {
+                String optNombre = opcionDTO.getNombre() != null ? opcionDTO.getNombre().trim() : "";
+                if (optNombre.isBlank()) {
+                    throw new ReglaNegocioException("El nombre de la opción es obligatorio");
+                }
+            }
+            Double valorPonderacion = opcionDTO.getPonderacion();
+            if (valorPonderacion == null) {
+                throw new ReglaNegocioException("La ponderación es obligatoria para todas las opciones");
+            }
+            if (Double.isNaN(valorPonderacion) || Double.isInfinite(valorPonderacion)) {
+                throw new ReglaNegocioException("La ponderación debe ser un número válido");
+            }
+            BigDecimal ponderacion = BigDecimal.valueOf(valorPonderacion);
+            if (ponderacion.compareTo(BigDecimal.ZERO) < 0) {
+                throw new ReglaNegocioException("La ponderación debe ser mayor o igual a cero");
+            }
+            sumaPonderaciones = sumaPonderaciones.add(ponderacion);
+        }
+        return sumaPonderaciones;
+    }
+
+    private void validarSumaPonderaciones(BigDecimal sumaPonderaciones, boolean sinCerosAlFinal) {
+        if (sumaPonderaciones.compareTo(SUMA_PONDERACIONES_REQUERIDA) != 0) {
+            String sumaTexto = sinCerosAlFinal
+                    ? sumaPonderaciones.stripTrailingZeros().toPlainString()
+                    : String.valueOf(sumaPonderaciones.doubleValue());
+            throw new ReglaNegocioException(
+                    "La suma de las ponderaciones de las opciones de respuesta debe ser exactamente 10 puntos (suma actual: "
+                            + sumaTexto + ")");
+        }
+    }
+
+    private void agregarOpcionesAPregunta(Pregunta pregunta,
+                                          List<OpcionRespuestaDTO> opciones,
+                                          boolean normalizarMayusculas) {
+        int orden = 1;
+        for (OpcionRespuestaDTO opcionDTO : opciones) {
+            String optNombre = opcionDTO.getNombre().trim();
+            if (normalizarMayusculas) {
+                optNombre = optNombre.toUpperCase(Locale.ROOT);
+            }
+            String optDescripcion = normalizarDescripcion(opcionDTO.getDescripcion(), normalizarMayusculas);
+            Integer nroOrden = opcionDTO.getNroOrden() != null ? opcionDTO.getNroOrden() : orden;
+
+            OpcionRespuesta opcion = new OpcionRespuesta(
+                    null,
+                    pregunta,
+                    optNombre,
+                    optDescripcion,
+                    nroOrden,
+                    opcionDTO.getPonderacion()
+            );
+            pregunta.addOpcion(opcion);
+            orden++;
+        }
     }
 
     private Factor resolverFactor(PreguntaDTO dto) {

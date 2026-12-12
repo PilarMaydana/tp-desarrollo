@@ -160,8 +160,18 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
           </div>
         </form>
 
-        {/* Mensaje cuando no existen candidatos o error de búsqueda: solo texto en rojo, sin recuadro */}
-        {searchEmptyMessage && (
+        {/* Error de red/API en búsqueda */}
+        {searchError && (
+          <AlertaErrores
+            titulo={searchError.titulo || 'Error al buscar candidatos'}
+            mensajeGeneral={searchError.mensajeGeneral}
+            errores={searchError.detalles}
+            onDismiss={onDismissSearchError}
+          />
+        )}
+
+        {/* Mensaje cuando no existen candidatos: solo texto en rojo, sin recuadro */}
+        {!searchError && searchEmptyMessage && (
           <div className="flex items-center gap-1.5 text-sm font-semibold text-[#D32F2F] pt-1 animate-in fade-in duration-150">
             <Icon name="error" size={16} className="text-[#D32F2F] shrink-0" />
             <span>{searchEmptyMessage}</span>
@@ -174,7 +184,7 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
             <h3 className="text-base font-bold text-[#3F2581]">
               Resultados de la búsqueda
             </h3>
-            {hasSearched && !isSearching && (
+            {hasSearched && !isSearching && !searchError && (
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EADDFF] text-[#3F2581]">
                 {resultadosBusqueda.length}
               </span>
@@ -184,6 +194,10 @@ export const PasoCandidatos: React.FC<PasoCandidatosProps> = ({
           {!hasSearched && !isSearching ? (
             <div className="rounded-xl border border-dashed border-[#D0BCFF] bg-[#FBF9FE] px-6 py-8 text-center text-sm text-[#757575]">
               Ingrese criterios opcionales y presione <strong>Buscar</strong> para consultar los candidatos disponibles.
+            </div>
+          ) : searchError ? (
+            <div className="rounded-xl border border-dashed border-[#D0BCFF] bg-[#FBF9FE] px-6 py-8 text-center text-sm text-[#757575]">
+              No se pudo completar la búsqueda. Intente nuevamente.
             </div>
           ) : searchEmptyMessage ? (
             <div className="rounded-xl border border-dashed border-[#D0BCFF] bg-[#FBF9FE] px-6 py-8 text-center text-sm text-[#757575]">

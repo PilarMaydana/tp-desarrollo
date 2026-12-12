@@ -7,7 +7,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
@@ -32,11 +31,9 @@ class ImportarCandidatosIntegrationTest {
                 + "CASTRO;LUCÍA;42.111.222;DNI;1999-04-12;M;ARGENTINA;lucia.castro@example.com;TERCIARIO;False\n"
                 + "MORALES;MATEO;ab 998877;PP;1994-09-20;H;URUGUAY;mateo.morales@example.com;UNIVERSITARIO;False\n";
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "integracion_cu006.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)
+        ImportacionCandidatosResponseDTO respuesta = importarCandidatosService.importarCandidatos(
+                "integracion_cu006.csv", csvContent.getBytes(StandardCharsets.UTF_8)
         );
-
-        ImportacionCandidatosResponseDTO respuesta = importarCandidatosService.importarCandidatos(file);
 
         assertThat(respuesta.candidatosCreados()).isEqualTo(2);
         assertThat(respuesta.candidatosActualizados()).isEqualTo(1);

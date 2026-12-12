@@ -6,11 +6,10 @@ import capitalhumano.features.importar_candidatos.dao.CandidatoImportRepository;
 import capitalhumano.features.importar_candidatos.dto.FilaCandidatoCsvDTO;
 import capitalhumano.features.importar_candidatos.dto.ImportacionCandidatosResponseDTO;
 import capitalhumano.shared.security.ContextoSeguridad;
-import capitalhumano.shared.security.MockContextoSeguridad;
+import capitalhumano.shared.security.SpringContextoSeguridad;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,22 +43,23 @@ public class ImportarCandidatosService {
     ) {
         this.candidatoRepository = candidatoRepository;
         this.csvCandidatoParser = csvCandidatoParser;
-        this.contextoSeguridad = contextoSeguridad != null ? contextoSeguridad : new MockContextoSeguridad();
+        this.contextoSeguridad = contextoSeguridad != null ? contextoSeguridad : new SpringContextoSeguridad();
     }
 
     /**
-     * Importa candidatos a partir de un archivo CSV en formato multipart.
+     * Importa candidatos a partir del contenido binario de un archivo CSV.
      *
      * <p>El proceso se ejecuta en una única transacción atómica: si alguna fila o el archivo
      * completo contiene errores de formato/validación, se cancela la operación sin modificar la BDD.</p>
      *
-     * @param file archivo CSV cargado (sin columna {@code Nro candidato})
+     * @param nombreArchivo nombre del archivo CSV cargado (sin columna {@code Nro candidato})
+     * @param contenido     bytes del archivo CSV
      * @return DTO con estadísticas de candidatos creados, actualizados y eliminados
      */
     @Transactional
-    public ImportacionCandidatosResponseDTO importarCandidatos(MultipartFile file) {
+    public ImportacionCandidatosResponseDTO importarCandidatos(String nombreArchivo, byte[] contenido) {
         // 1. Parsear y validar todas las filas en memoria
-        List<FilaCandidatoCsvDTO> filas = csvCandidatoParser.parsear(file);
+        List<FilaCandidatoCsvDTO> filas = csvCandidatoParser.parsear(nombreArchivo, contenido);
 
         // 2. Consultar candidatos existentes en bloque por número de documento e indexar por (Tipo, Nro)
         Set<String> nrosDocumento = filas.stream()
