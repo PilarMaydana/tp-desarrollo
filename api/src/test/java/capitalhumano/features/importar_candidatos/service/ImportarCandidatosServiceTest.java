@@ -1,9 +1,9 @@
 package capitalhumano.features.importar_candidatos.service;
 
+import capitalhumano.features.candidato.dao.CandidatoDAO;
 import capitalhumano.features.candidato.model.Candidato;
 import capitalhumano.features.candidato.model.Genero;
 import capitalhumano.features.candidato.model.TipoDocumento;
-import capitalhumano.features.importar_candidatos.dao.CandidatoImportRepository;
 import capitalhumano.features.importar_candidatos.dto.ImportacionCandidatosResponseDTO;
 import capitalhumano.features.importar_candidatos.exception.CsvImportacionException;
 import capitalhumano.shared.security.ContextoSeguridad;
@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 class ImportarCandidatosServiceTest {
 
     @Mock
-    private CandidatoImportRepository candidatoRepository;
+    private CandidatoDAO candidatoRepository;
 
     @Mock
     private ContextoSeguridad contextoSeguridad;

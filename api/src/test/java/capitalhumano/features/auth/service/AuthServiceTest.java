@@ -1,13 +1,13 @@
 package capitalhumano.features.auth.service;
 
-import capitalhumano.features.auth.dao.CandidatoRepository;
-import capitalhumano.features.auth.dao.CuestionarioRepository;
 import capitalhumano.features.auth.dto.AuthResponseDTO;
 import capitalhumano.features.auth.dto.CandidatoLoginRequestDTO;
 import capitalhumano.features.auth.dto.ConsultorLoginRequestDTO;
 import capitalhumano.features.auth.exception.AutenticacionException;
+import capitalhumano.features.candidato.dao.CandidatoDAO;
 import capitalhumano.features.candidato.model.Candidato;
 import capitalhumano.features.candidato.model.TipoDocumento;
+import capitalhumano.features.cuestionario.dao.CuestionarioDAO;
 import capitalhumano.features.cuestionario.model.Cuestionario;
 import capitalhumano.features.cuestionario.model.EstadoCuestionario;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -36,10 +36,10 @@ class AuthServiceTest {
     private ILdapAuthStrategy ldapAuthStrategy;
 
     @Mock
-    private CandidatoRepository candidatoRepository;
+    private CandidatoDAO candidatoRepository;
 
     @Mock
-    private CuestionarioRepository cuestionarioRepository;
+    private CuestionarioDAO cuestionarioRepository;
 
     private JwtTokenService jwtTokenService;
     private AuthService authService;

@@ -1,12 +1,12 @@
 package capitalhumano.features.auth.service;
 
-import capitalhumano.features.auth.dao.CandidatoRepository;
-import capitalhumano.features.auth.dao.CuestionarioRepository;
 import capitalhumano.features.auth.dto.AuthResponseDTO;
 import capitalhumano.features.auth.dto.CandidatoLoginRequestDTO;
 import capitalhumano.features.auth.dto.ConsultorLoginRequestDTO;
 import capitalhumano.features.auth.exception.AutenticacionException;
+import capitalhumano.features.candidato.dao.CandidatoDAO;
 import capitalhumano.features.candidato.model.Candidato;
+import capitalhumano.features.cuestionario.dao.CuestionarioDAO;
 import capitalhumano.features.cuestionario.model.Cuestionario;
 import capitalhumano.features.cuestionario.model.EstadoCuestionario;
 import org.slf4j.Logger;
@@ -38,19 +38,19 @@ public class AuthService {
     );
 
     private final ILdapAuthStrategy ldapAuthStrategy;
-    private final CandidatoRepository candidatoRepository;
-    private final CuestionarioRepository cuestionarioRepository;
+    private final CandidatoDAO candidatoDAO;
+    private final CuestionarioDAO cuestionarioDAO;
     private final JwtTokenService jwtTokenService;
 
     public AuthService(
             ILdapAuthStrategy ldapAuthStrategy,
-            CandidatoRepository candidatoRepository,
-            CuestionarioRepository cuestionarioRepository,
+            CandidatoDAO candidatoDAO,
+            CuestionarioDAO cuestionarioDAO,
             JwtTokenService jwtTokenService
     ) {
         this.ldapAuthStrategy = ldapAuthStrategy;
-        this.candidatoRepository = candidatoRepository;
-        this.cuestionarioRepository = cuestionarioRepository;
+        this.candidatoDAO = candidatoDAO;
+        this.cuestionarioDAO = cuestionarioDAO;
         this.jwtTokenService = jwtTokenService;
     }
 
@@ -106,7 +106,7 @@ public class AuthService {
         String nroDocumento = request.getNumeroDocumento().trim();
 
         // 1. Consultar candidato por tipo y número de documento
-        Candidato candidato = candidatoRepository
+        Candidato candidato = candidatoDAO
                 .findByTipoDocumentoAndNroDocumento(request.getTipoDocumento(), nroDocumento)
                 .orElseThrow(() -> {
                     log.warn("Candidato no encontrado para tipo {} y documento {}", request.getTipoDocumento(), nroDocumento);
@@ -116,7 +116,7 @@ public class AuthService {
         // 2. Regla oficial CU001 (Paso 3.A.3): Solo cuestionarios ACTIVO o EN_PROCESO
         List<EstadoCuestionario> estadosValidos = List.of(EstadoCuestionario.ACTIVO, EstadoCuestionario.EN_PROCESO);
 
-        Cuestionario cuestionario = cuestionarioRepository
+        Cuestionario cuestionario = cuestionarioDAO
                 .findByCandidatoAndEstadoInAndClaveAcceso(candidato, estadosValidos, request.getClave().trim())
                 .orElseThrow(() -> {
                     log.warn("No se encontró cuestionario ACTIVO o EN_PROCESO con la clave provista para el candidato ID {}", candidato.getId());

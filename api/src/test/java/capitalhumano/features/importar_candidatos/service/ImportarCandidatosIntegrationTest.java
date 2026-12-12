@@ -1,7 +1,7 @@
 package capitalhumano.features.importar_candidatos.service;
 
+import capitalhumano.features.candidato.dao.CandidatoDAO;
 import capitalhumano.features.candidato.model.Candidato;
-import capitalhumano.features.importar_candidatos.dao.CandidatoImportRepository;
 import capitalhumano.features.importar_candidatos.dto.ImportacionCandidatosResponseDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ class ImportarCandidatosIntegrationTest {
     private ImportarCandidatosService importarCandidatosService;
 
     @Autowired
-    private CandidatoImportRepository candidatoImportRepository;
+    private CandidatoDAO candidatoImportRepository;
 
     @Test
     @DisplayName("Integración H2 (seed 1..17): actualiza candidato existente conservando nro '1' y asigna '18' y '19' a nuevos")

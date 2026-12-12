@@ -1,8 +1,8 @@
 package capitalhumano.features.importar_candidatos.service;
 
+import capitalhumano.features.candidato.dao.CandidatoDAO;
 import capitalhumano.features.candidato.model.Candidato;
 import capitalhumano.features.candidato.model.TipoDocumento;
-import capitalhumano.features.importar_candidatos.dao.CandidatoImportRepository;
 import capitalhumano.features.importar_candidatos.dto.FilaCandidatoCsvDTO;
 import capitalhumano.features.importar_candidatos.dto.ImportacionCandidatosResponseDTO;
 import capitalhumano.shared.security.ContextoSeguridad;
@@ -32,16 +32,16 @@ public class ImportarCandidatosService {
 
     private static final Pattern ENTERO_POSITIVO_PATTERN = Pattern.compile("^\\d+$");
 
-    private final CandidatoImportRepository candidatoRepository;
+    private final CandidatoDAO candidatoDAO;
     private final CsvCandidatoParser csvCandidatoParser;
     private final ContextoSeguridad contextoSeguridad;
 
     public ImportarCandidatosService(
-            CandidatoImportRepository candidatoRepository,
+            CandidatoDAO candidatoDAO,
             CsvCandidatoParser csvCandidatoParser,
             @Autowired(required = false) ContextoSeguridad contextoSeguridad
     ) {
-        this.candidatoRepository = candidatoRepository;
+        this.candidatoDAO = candidatoDAO;
         this.csvCandidatoParser = csvCandidatoParser;
         this.contextoSeguridad = contextoSeguridad != null ? contextoSeguridad : new SpringContextoSeguridad();
     }
@@ -66,7 +66,7 @@ public class ImportarCandidatosService {
                 .map(FilaCandidatoCsvDTO::nroDocumento)
                 .collect(Collectors.toSet());
 
-        List<Candidato> existentes = candidatoRepository.findAllByNroDocumentoIn(nrosDocumento);
+        List<Candidato> existentes = candidatoDAO.findAllByNroDocumentoIn(nrosDocumento);
         Map<String, Candidato> mapaExistentes = new HashMap<>();
         for (Candidato existente : existentes) {
             if (existente.getTipoDocumento() != null && existente.getNroDocumento() != null) {
@@ -79,7 +79,7 @@ public class ImportarCandidatosService {
         }
 
         // 3. Calcular máximo entero actual de nro_candidato dentro de la transacción (MAX + 1)
-        long ultimoNroCandidato = calcularMaximoNroCandidato(candidatoRepository.findAllNrosCandidato());
+        long ultimoNroCandidato = calcularMaximoNroCandidato(candidatoDAO.findAllNrosCandidato());
 
         // 4. Obtener identificación del usuario autenticado para auditoría de baja lógica
         Long usuarioActualId = contextoSeguridad.getUsuarioActualId();
@@ -139,7 +139,7 @@ public class ImportarCandidatosService {
         }
 
         // 6. Persistir en lote
-        candidatoRepository.saveAll(entidadesAGuardar);
+        candidatoDAO.saveAll(entidadesAGuardar);
 
         return new ImportacionCandidatosResponseDTO(creados, actualizados, eliminados);
     }

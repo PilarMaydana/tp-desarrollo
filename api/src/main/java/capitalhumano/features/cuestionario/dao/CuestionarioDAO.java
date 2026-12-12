@@ -1,5 +1,6 @@
 package capitalhumano.features.cuestionario.dao;
 
+import capitalhumano.features.candidato.model.Candidato;
 import capitalhumano.features.cuestionario.model.Cuestionario;
 import capitalhumano.features.cuestionario.model.EstadoCuestionario;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -69,5 +70,32 @@ public interface CuestionarioDAO extends JpaRepository<Cuestionario, Long> {
            "ORDER BY c.id ASC")
     List<Cuestionario> findByEvaluacionIdInConCandidatoYEvaluacion(
             @Param("evaluacionIds") Collection<Long> evaluacionIds
+    );
+
+    /**
+     * Busca un cuestionario perteneciente al candidato indicado, con estado dentro de la lista
+     * de estados válidos y cuya clave de acceso coincida con la provista (CU 001).
+     *
+     * @param candidato   candidato asociado al cuestionario
+     * @param estados     lista de estados válidos (ej. ACTIVO, EN_PROCESO)
+     * @param claveAcceso clave de acceso al cuestionario
+     * @return cuestionario encontrado o {@link Optional#empty()}
+     */
+    Optional<Cuestionario> findByCandidatoAndEstadoInAndClaveAcceso(
+            Candidato candidato,
+            List<EstadoCuestionario> estados,
+            String claveAcceso
+    );
+
+    /**
+     * Busca cualquier cuestionario del candidato cuya clave de acceso coincida.
+     *
+     * @param candidato   candidato asociado al cuestionario
+     * @param claveAcceso clave de acceso al cuestionario
+     * @return cuestionario encontrado o {@link Optional#empty()}
+     */
+    Optional<Cuestionario> findByCandidatoAndClaveAcceso(
+            Candidato candidato,
+            String claveAcceso
     );
 }
