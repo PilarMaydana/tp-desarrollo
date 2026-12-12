@@ -9,25 +9,54 @@ Arquitectura Frontend desarrollada en **Next.js (App Router)** y **TypeScript**,
 ```
 frontend/capital_humano_consultora/
 ├── app/                               # Next.js App Router (Páginas y Layouts)
-│   ├── (auth)/                        # Grupo de rutas de autenticación
-│   │   └── login/page.tsx             # Pantalla de Login (Consultor vs Candidato)
-│   ├── (dashboard)/                   # Grupo de rutas protegidas bajo DashboardLayout
-│   │   ├── layout.tsx                 # Envoltura estructural con Topbar y Sidebar
-│   │   ├── puestos/
-│   │   │   ├── page.tsx               # image7.png: Gestionar Puestos (Búsqueda + DataTable)
-│   │   │   └── nuevo/page.tsx         # image6.png: Crear Nuevo Puesto (Notched fields + DualTransfer)
-│   │   ├── evaluaciones/
-│   │   │   └── evaluar/page.tsx       # image3/4: Evaluar Candidatos (Wizard/Stepper + Transfer)
-│   │   ├── candidato/
-│   │   │   └── cuestionario/page.tsx  # image5.png: Portal del Candidato (EvaluationCards)
-│   │   ├── preguntas/page.tsx         # Gestión de reactivos y preguntas
-│   │   ├── orden-meritos/page.tsx     # Ranking y orden de méritos
-│   │   └── reportes/page.tsx          # Exportación de informes ejecutivos
+│   ├── login/page.tsx                 # CU 01: Login (Consultor vs Candidato)
+│   ├── dashboard/page.tsx             # Panel principal y gestión de puestos
+│   ├── candidatos/
+│   │   └── importar/page.tsx          # CU 06: Importación masiva de candidatos vía CSV
+│   ├── puestos/
+│   │   └── nuevo/page.tsx             # CU 09: Crear Nuevo Puesto (Notched fields + DualTransfer)
+│   ├── competencias/
+│   │   ├── page.tsx                   # Listado de competencias
+│   │   └── nueva/page.tsx             # CU 13: Dar de alta competencia
+│   ├── factores/
+│   │   └── nuevo/page.tsx             # CU 17: Dar de alta factor
+│   ├── preguntas/
+│   │   ├── page.tsx                   # CU 20/23: Gestión y baja de preguntas
+│   │   ├── nuevo/page.tsx             # CU 21: Dar de alta pregunta
+│   │   └── [id]/editar/page.tsx       # CU 22: Modificar pregunta
+│   ├── opciones-respuesta/
+│   │   ├── page.tsx                   # CU 24: Gestionar opciones de respuesta
+│   │   └── nueva/page.tsx             # CU 29: Dar de alta opción de respuesta
+│   ├── evaluaciones/
+│   │   └── nueva/page.tsx             # CU 25: Evaluar Candidatos (Wizard/Stepper + Transfer)
+│   ├── candidato/
+│   │   └── cuestionario/page.tsx      # Portal del Candidato (EvaluationCards)
+│   ├── cuestionario/
+│   │   ├── layout.tsx                 # Layout de ejecución del cuestionario
+│   │   └── [id]/page.tsx              # CU 26: Completar cuestionario por bloques y timer
+│   ├── orden-merito/
+│   │   ├── page.tsx                   # CU 28: Selección de puesto y evaluaciones
+│   │   └── [puestoId]/reporte/page.tsx # CU 28: Reporte y exportación de Orden de Mérito
 │   ├── globals.css                    # Design Tokens CSS y directivas Tailwind
 │   ├── layout.tsx                     # RootLayout con tipografía Roboto y AuthProvider
-│   └── page.tsx                       # Landing con redirección inteligente según sesión
+│   └── page.tsx                       # Landing con redirección según sesión
 │
-├── components/                        # Catálogo de Componentes Atómicos
+├── features/                          # Módulos por Caso de Uso / dominio
+│   ├── candidatos/                    # CU 06: Carga CSV y validación de candidatos
+│   ├── competencia/                   # CU 13: Alta y listado de competencias
+│   ├── cu001-autenticar-usuario/      # CU 01: Autenticación de consultor y candidato
+│   ├── cu009-alta-puesto/             # CU 09: Alta de puesto y ponderaciones
+│   ├── cu017-alta-factor/             # CU 17: Alta de factor
+│   ├── cu020-gestionar-preguntas/     # CU 20/23: Grilla, filtros y baja de preguntas
+│   ├── cu021-alta-pregunta/           # CU 21/22: Formulario de alta y edición de pregunta
+│   ├── cuestionario/                  # CU 26: Instrucciones, bloques y respuestas
+│   ├── dashboard/                     # Dashboard inicial del consultor
+│   ├── evaluacion/                    # CU 25: Wizard de evaluación de candidatos
+│   ├── opcionrespuesta/               # CU 24/29: Gestión y alta de opciones de respuesta
+│   ├── ordenmerito/                   # CU 28: Orden de mérito
+│   └── pregunta/                      # Tipos y helpers de preguntas
+│
+├── components/                        # Catálogo de Componentes Reutilizables
 │   ├── ui/                            # Nivel 1: Primitivas / Átomos
 │   │   ├── Button/                    # Variantes primary, secondary, secondary-soft, icon
 │   │   ├── Input/                     # Inputs con iconos, toggle password y soporte react-hook-form
@@ -39,6 +68,7 @@ frontend/capital_humano_consultora/
 │   │   └── Divider/                   # Separadores horizontales y verticales
 │   │
 │   ├── molecules/                     # Nivel 2: Moléculas funcionales
+│   │   ├── Breadcrumbs/               # Navegación jerárquica de migas de pan
 │   │   ├── NotchedField/              # Material Notched Outline con etiqueta que corta el borde
 │   │   ├── SegmentedControl/          # Píldora de selección de rol (Consultor vs Candidato)
 │   │   ├── SearchFilterBar/           # Barra adaptable con filtros y botón buscar
@@ -47,7 +77,7 @@ frontend/capital_humano_consultora/
 │   │   └── EmptyState/                # Placeholder para listas vacías
 │   │
 │   ├── organisms/                     # Nivel 3: Organismos de negocio
-│   │   ├── Topbar/                    # Barra superior con marca, usuario, notificaciones y logout
+│   │   ├── Topbar/                    # Barra superior con marca, usuario y logout
 │   │   ├── Sidebar/                   # Drawer colapsable con RBAC dinámico
 │   │   ├── DualTransferList/          # Dos cajas de asignación con ponderaciones (0-10)
 │   │   ├── DataTable/                 # Tabla interactiva con selección activa (#EADDFF)
@@ -59,12 +89,10 @@ frontend/capital_humano_consultora/
 │       └── AuthLayout/                # Tarjeta centrada para Login
 │
 ├── context/                           # Estado Global de React
-│   ├── AuthContext.tsx                # Sesión, usuario activo, cambio rápido de rol
+│   ├── AuthContext.tsx                # Sesión, usuario activo y cierre de sesión
 │   └── SidebarContext.tsx             # Apertura y cierre del drawer lateral
 │
 ├── hooks/                             # Custom Hooks
-│   ├── useAuth.ts                     # Consumo de sesión y rol
-│   ├── useSidebar.ts                  # Control del drawer
 │   └── usePuestos.ts                  # Carga, filtrado y eliminación de puestos
 │
 ├── types/                             # Modelos y DTOs de TypeScript
@@ -76,11 +104,12 @@ frontend/capital_humano_consultora/
 │
 ├── schemas/                           # Validación de Formularios con Zod
 │   ├── auth.schema.ts                 # Validaciones de login
+│   ├── competencia.schema.ts          # Validación de competencia
 │   └── puesto.schema.ts               # Validación de puesto y competencias ponderadas (min 1, 0-10)
 │
 ├── services/                          # Capa de Servicios y Conexión Backend
 │   ├── apiClient.ts                   # Fetch genérico con token Bearer y manejo de errores
-│   ├── authService.ts                 # Login/logout e integración con Spring Boot (o fallback mock)
+│   ├── authService.ts                 # Login/logout e integración con Spring Boot
 │   ├── puestoService.ts               # CRUD de puestos y consulta de empresas/competencias
 │   ├── candidatoService.ts            # Búsqueda de postulantes
 │   └── evaluacionService.ts           # Consulta de cuestionarios del candidato

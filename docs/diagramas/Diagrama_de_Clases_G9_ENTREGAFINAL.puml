@@ -1,0 +1,549 @@
+@startuml DiagramaClases_DAO_DTO
+
+' =========================================================
+' CONFIGURACION VISUAL Y ORDENAMIENTO
+' =========================================================
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam roundcorner 5
+
+
+' =========================================================
+' PAQUETE USUARIOS Y AUTENTICACION
+' =========================================================
+package "Usuarios" {
+    enum TipoDocumento {
+        DNI
+        LE
+        LC
+        PP
+    }
+
+    enum Genero {
+        H
+        M
+    }
+
+    abstract class Usuario {
+        -nombre: String
+        -apellido: String
+        +getNombreCompleto(): String
+        +{abstract} autenticar(): Boolean
+        +{abstract} getPerfil(): String
+    }
+
+    class Consultor {
+        -nombreUsuario: String
+        +autenticar(): Boolean
+        +getPerfil(): String
+    }
+
+    class Candidato {
+        -nroCandidato: String
+        -nroDocumento: String
+        -tipoDocumento: TipoDocumento
+        -fechaNacimiento: Date
+        -genero: Genero
+        -nacionalidad: String
+        -email: String
+        -escolaridad: String
+        +autenticar(): Boolean
+        +getPerfil(): String
+        +getNroDocumento(): String
+        +tieneActivo(): Boolean
+    }
+
+    Usuario <|-- Consultor
+    Usuario <|-- Candidato
+}
+
+' =========================================================
+' PAQUETE GESTION COMPETENCIA
+' =========================================================
+package "GestionCompetencia" {
+    enum TipoCompetencia {
+        TECNICA
+        ACTITUDINAL
+    }
+
+    ' Clase abstracta con la logica de baja comun a las
+    ' cinco entidades de catalogo (evita repetir eliminado/
+    ' fechaEliminacion/usuarioEliminacion en cada una)
+    abstract class EntidadAuditable {
+        -eliminado: Boolean
+        -fechaEliminacion: Date
+        -usuarioEliminacion: String
+        +estaEliminado(): Boolean
+        +eliminar(usuario: String): void
+    }
+
+    class Competencia {
+        -codigo: String
+        -nombre: String
+        -descripcion: String
+        -tipo: TipoCompetencia
+        +getCodigo(): String
+        +getNombre(): String
+        +getTipo(): TipoCompetencia
+    }
+
+    class Factor {
+        -codigo: String
+        -nombre: String
+        -descripcion: String
+        -nroOrden: Integer
+        +getCodigo(): String
+        +getNombre(): String
+        +getNroOrden(): Integer
+        +getPreguntas(): List<Pregunta>
+        +tieneMinimoDosPreguntas(): Boolean
+    }
+
+    class Pregunta {
+        -nombre: String
+        -enunciado: String
+        -descripcion: String
+        +getNombre(): String
+        +getEnunciado(): String
+        +getOpcionesRespuesta(): List<OpcionRespuesta>
+    }
+
+    class OpcionRespuesta {
+        -nombre: String
+        -descripcion: String
+        -ponderacion: Double
+        +getNombre(): String
+        +getPonderacion(): Double
+    }
+
+    EntidadAuditable <|-- Competencia
+    EntidadAuditable <|-- Factor
+    EntidadAuditable <|-- Pregunta
+    EntidadAuditable <|-- OpcionRespuesta
+
+    Competencia "1" *-- "1..*" Factor : contiene
+    Factor "1" *-- "1..*" Pregunta : contiene
+
+    Pregunta "1" *-- "2..*" OpcionRespuesta : compone
+}
+
+' =========================================================
+' PAQUETE EVALUACIONES
+' =========================================================
+package "Evaluaciones" {
+    enum EstadoCuestionario {
+        ACTIVO
+        EN_PROCESO
+        COMPLETO
+        INCOMPLETO
+        SIN_CONTESTAR
+    }
+
+    class Puesto {
+        -codigo: String
+        -nombre: String
+        -descripcion: String
+        -empresa: String
+        +getCodigo(): String
+        +getNombre(): String
+        +getEmpresa(): String
+    }
+
+    class CaracteristicaPuesto {
+        -ponderacionRequerida: Double
+        +getPonderacionRequerida(): Double
+    }
+
+    class Evaluacion {
+        -fechaCreacion: Date
+        +getFechaCreacion(): Date
+        +getPuesto(): Puesto
+    }
+
+    class Cuestionario {
+        -tiempoMaximoMinutos: Integer
+        -cantidadPreguntasPorBloque: Integer
+        -claveAcceso: String
+        -estado: EstadoCuestionario
+        -fechaCreacion: Date
+        -fechaInicio: Date
+        -fechaFinalizacion: Date
+        -fechaCambioEstado: Date
+        -cantidadAccesos: Integer
+        +getClaveAcceso(): String
+        +getEstado(): EstadoCuestionario
+        +estaActivo(): Boolean
+        +superaTiempoMaximo(): Boolean
+        +activar(): void
+        +armarBloques(preguntas: List<Pregunta>): List<BloqueCuestionario>
+    }
+
+    class BloqueCuestionario {
+        -numero: Integer
+        -completado: Boolean
+        +getNumero(): Integer
+        +estaCompleto(): Boolean
+        +responder(respuestas: List<RespuestaCandidato>): void
+    }
+
+      class PreguntaAsignada {
+        -nroOrden: Integer
+        +getNroOrden(): Integer
+        +getPregunta(): Pregunta
+        +fueRespondida(): Boolean
+    }
+
+    class RespuestaCandidato {
+        -fechaRespuesta: Date
+        +getFechaRespuesta(): Date
+    }
+
+     class Resultado {
+        -puntajeObtenido: Double
+        -fechaCalculo: Date
+        +getPuntajeObtenido(): Double
+        +getFechaCalculo(): Date
+        +fueAprobado(): Boolean
+    }
+
+    class ResultadoFactor {
+        -totalFactor: Double
+        +getTotalFactor(): Double
+        +calcularTotal(respuestas: List<RespuestaCandidato>): Double
+    }
+
+    class ResultadoCompetencia {
+        -totalCompetencia: Double
+        +getTotalCompetencia(): Double
+        +calcularTotal(): Double
+        +superaMinimoRequerido(): Boolean
+    }
+
+    Puesto "1" *-- "1..*" CaracteristicaPuesto : requiere
+    Evaluacion "*" --> "1" Puesto : para cubrir
+    Evaluacion "1" --> "1..*" Candidato : evalua a
+    Evaluacion "1" *-- "1..*" Cuestionario : se compone de
+    Candidato "1" -- "0..*" Cuestionario : rinde
+    Cuestionario "1" *-- "1..*" BloqueCuestionario : se divide en
+    BloqueCuestionario "1" *-- "1..*" PreguntaAsignada : se compone de
+    PreguntaAsignada "*" --> "1" Pregunta : referencia a
+    PreguntaAsignada "1" -- "0..1" RespuestaCandidato : registra
+    RespuestaCandidato "*" --> "1" OpcionRespuesta : selecciona
+    Cuestionario "1" --> "1" Resultado : genera
+    Resultado "1" *-- "1..*" ResultadoCompetencia : desglosa en
+    ResultadoCompetencia "1" *-- "1..*" ResultadoFactor : se compone de
+    ResultadoCompetencia "*" --> "1" CaracteristicaPuesto : evalua segun
+    ResultadoFactor "*" --> "1" Factor : evalua
+}
+
+EntidadAuditable <|-- Puesto
+EntidadAuditable <|-- Candidato
+
+' =========================================================
+' PAQUETE REPORTES
+' =========================================================
+package "Reportes" {
+    interface IGeneradorReporte {
+        +recopilarDatos(): void
+        +generarSalida(): Object
+    }
+
+    class ReporteComparativo {
+        -candidato: Candidato
+        -puesto: Puesto
+        -resultadoCandidato: Resultado
+        +recopilarDatos(): void
+        +generarSalida(): Object
+    }
+
+   class ReporteOrdenMerito {
+        -puesto: Puesto
+        -evaluaciones: List<Evaluacion>
+        -resultadosAprobados: List<Resultado>
+        -resultadosReprobados: List<Resultado>
+        -resultadosIncompletos: List<Resultado>
+        -resultadosEnProceso: List<Resultado>
+        -resultadosSinContestar: List<Resultado>
+        +recopilarDatos(): void
+        +generarSalida(): Object
+        +ordenarPorPuntaje(): void
+    }
+
+    IGeneradorReporte <|.. ReporteComparativo
+    IGeneradorReporte <|.. ReporteOrdenMerito
+}
+
+' =========================================================
+' PAQUETE GESTORES
+' =========================================================
+package "Gestores" {
+    class GestorCandidatos {
+        +importarCandidatos(archivo: File): void
+        +exportarResultados(puesto: Puesto): File
+        +buscarCandidatos(apellido: String, nombre: String, nroCandidato: String): List<Candidato>
+        +evaluarCandidatos(candidatos: List<Candidato>, puesto: Puesto): Evaluacion
+        +generarClaveAcceso(): String
+        +verificarSinCuestionarioActivo(candidato: Candidato): Boolean
+        +validarCompetenciasEvaluables(puesto: Puesto): Boolean
+    }
+
+      class GestorCuestionario {
+        +crearEvaluacion(candidatos: List<Candidato>, puesto: Puesto): Evaluacion
+        +seleccionarPreguntas(puesto: Puesto): List<Pregunta>
+        +iniciarCuestionario(cuestionario: Cuestionario): void
+        +responderBloque(cuestionario: Cuestionario, bloque: BloqueCuestionario, respuestas: List<RespuestaCandidato>): void
+        +calcularResultados(cuestionario: Cuestionario): Resultado
+        +finalizarCuestionariosVencidos(): void
+    }
+
+    class GestorReportes {
+        -estrategiaActual: IGeneradorReporte
+        +setEstrategia(estrategia: IGeneradorReporte): void
+        +emitirReporte(): void
+        +imprimir(reporte: Object): void
+    }
+
+    GestorReportes --> IGeneradorReporte : utiliza/configura
+    GestorCandidatos ..> Candidato : gestiona
+    GestorCandidatos ..> Evaluacion : crea
+    GestorCuestionario ..> Cuestionario : gestiona
+    GestorCuestionario ..> Resultado : calcula
+    GestorReportes ..> ReporteComparativo : consulta
+    GestorReportes ..> ReporteOrdenMerito : consulta
+}
+
+' =========================================================
+' PAQUETE DTO
+' =========================================================
+package "DTO" {
+
+    class CandidatoDTO {
+        -nroCandidato: String
+        -apellido: String
+        -nombre: String
+        -tipoDocumento: TipoDocumento
+        -nroDocumento: String
+        -fechaNacimiento: Date
+        -genero: Genero
+        -nacionalidad: String
+        -email: String
+        -escolaridad: String
+    }
+
+    class ConsultorDTO {
+        -nombreUsuario: String
+        -nombre: String
+        -apellido: String
+    }
+
+    class PuestoDTO {
+        -codigo: String
+        -nombre: String
+        -descripcion: String
+        -empresa: String
+        -caracteristicas: List<CaracteristicaDTO>
+    }
+
+    class CaracteristicaDTO {
+        -competencia: CompetenciaDTO
+        -ponderacionRequerida: Double
+    }
+
+    class CompetenciaDTO {
+        -codigo: String
+        -nombre: String
+        -descripcion: String
+        -tipo: TipoCompetencia
+    }
+
+    class FactorDTO {
+        -codigo: String
+        -nombre: String
+        -descripcion: String
+        -competencia: CompetenciaDTO
+        -nroOrden: Integer
+    }
+
+    class PreguntaDTO {
+        -factor: FactorDTO
+        -nombre: String
+        -enunciado: String
+        -descripcion: String
+        -opciones: List<OpcionRespuestaDTO>
+    }
+
+    class OpcionRespuestaDTO {
+        -nombre: String
+        -descripcion: String
+        -ponderacion: Double
+    }
+
+    class EvaluacionDTO {
+        -fechaCreacion: Date
+        -puesto: PuestoDTO
+        -candidatos: List<CandidatoDTO>
+        -cuestionarios: List<CuestionarioDTO>
+    }
+
+    class CuestionarioDTO {
+        -estado: EstadoCuestionario
+        -tiempoMaximoMinutos: Integer
+        -cantidadPreguntasPorBloque: Integer
+        -claveAcceso: String
+        -fechaCreacion: Date
+        -fechaInicio: Date
+        -fechaFinalizacion: Date
+        -cantidadAccesos: Integer
+        -candidato: CandidatoDTO
+        -puesto: PuestoDTO
+        -bloques: List<BloqueDTO>
+        -resultado: ResultadoDTO
+    }
+
+    class BloqueDTO {
+        -numero: Integer
+        -completado: Boolean
+        -preguntasAsignadas: List<PreguntaAsignadaDTO>
+    }
+
+    class PreguntaAsignadaDTO {
+        -nroOrden: Integer
+        -pregunta: PreguntaDTO
+        -respuesta: RespuestaCandidatoDTO
+    }
+
+    class RespuestaCandidatoDTO {
+        -opcionElegida: OpcionRespuestaDTO
+        -fechaRespuesta: Date
+    }
+
+    class ResultadoDTO {
+        -puntajeObtenido: Double
+        -fechaCalculo: Date
+        -resultadosCompetencia: List<ResultadoCompetenciaDTO>
+    }
+
+    class ResultadoCompetenciaDTO {
+        -competencia: CompetenciaDTO
+        -totalCompetencia: Double
+        -resultadosFactor: List<ResultadoFactorDTO>
+    }
+
+    class ResultadoFactorDTO {
+        -factor: FactorDTO
+        -totalFactor: Double
+    }
+
+
+    PuestoDTO "1" *-- "*" CaracteristicaDTO
+    CaracteristicaDTO "*" --> "1" CompetenciaDTO
+    FactorDTO "*" --> "1" CompetenciaDTO
+    PreguntaDTO "*" --> "1" FactorDTO
+    PreguntaDTO "1" *-- "2..*" OpcionRespuestaDTO
+    EvaluacionDTO "1" --> "1" PuestoDTO
+    EvaluacionDTO "1" --> "1..*" CandidatoDTO
+    EvaluacionDTO "1" *-- "1..*" CuestionarioDTO
+    CuestionarioDTO "*" --> "1" CandidatoDTO
+    CuestionarioDTO "*" --> "1" PuestoDTO
+    CuestionarioDTO "1" *-- "1..*" BloqueDTO
+    CuestionarioDTO "1" --> "1" ResultadoDTO
+    BloqueDTO "1" *-- "1..*" PreguntaAsignadaDTO
+    PreguntaAsignadaDTO "*" --> "1" PreguntaDTO
+    PreguntaAsignadaDTO "1" -- "0..1" RespuestaCandidatoDTO
+    RespuestaCandidatoDTO "*" --> "1" OpcionRespuestaDTO
+    ResultadoDTO "1" *-- "1..*" ResultadoCompetenciaDTO
+    ResultadoCompetenciaDTO "1" *-- "1..*" ResultadoFactorDTO
+    ResultadoCompetenciaDTO "*" --> "1" CompetenciaDTO
+    ResultadoFactorDTO "*" --> "1" FactorDTO
+}
+
+' =========================================================
+' PAQUETE DAO
+' =========================================================
+package "DAO" {
+
+    class CandidatoDAO {
+        +buscar(apellido: String, nombre: String, nroCandidato: String): List<Candidato>
+        +existePorNroCandidato(nro: String): Boolean
+        +guardar(entidad: Candidato): void
+    }
+
+    class ConsultorDAO {
+        +buscarPorUsuario(usuario: String): Consultor
+        +validarCredencialesLDAP(usuario: String, clave: String): Boolean
+    }
+
+    class PuestoDAO {
+        +buscar(codigo: String, nombre: String, empresa: String): List<Puesto>
+        +obtener(codigo: String): Puesto
+        +guardar(entidad: Puesto): void
+        +eliminar(codigo: String, usuario: String): void
+        +estaEnUso(codigo: String): Boolean
+        +listarEmpresasSugeridas(texto: String): List<String>
+    }
+
+    class CompetenciaDAO {
+        +buscar(nombre: String): List<Competencia>
+        +guardar(entidad: Competencia): void
+        +eliminar(codigo: String, usuario: String): void
+        +estaEnUso(codigo: String): Boolean
+    }
+
+    class FactorDAO {
+        +buscar(competencia: String, nombre: String): List<Factor>
+        +guardar(entidad: Factor): void
+        +eliminar(codigo: String, usuario: String): void
+    }
+
+    class PreguntaDAO {
+        +buscar(competencia: String, factor: String, nombre: String): List<Pregunta>
+        +existe(nombre: String, enunciado: String): Boolean
+        +guardar(entidad: Pregunta): void
+        +eliminar(codigo: String, usuario: String): void
+    }
+
+    class CuestionarioDAO {
+        +guardarEvaluacion(evaluacion: Evaluacion): void
+        +obtenerActivo(candidato: Candidato): Cuestionario
+        +guardarBloqueRespondido(cuestionario: Cuestionario, bloque: BloqueCuestionario): void
+        +guardarResultado(resultado: Resultado): void
+        +buscarPorPuesto(puesto: Puesto): List<Cuestionario>
+        +finalizarVencidos(): void
+    }
+
+}
+
+CandidatoDAO ..> Candidato
+ConsultorDAO ..> Consultor
+PuestoDAO ..> Puesto
+PuestoDAO ..> CaracteristicaPuesto
+CompetenciaDAO ..> Competencia
+FactorDAO ..> Factor
+PreguntaDAO ..> Pregunta
+PreguntaDAO ..> OpcionRespuesta
+CuestionarioDAO ..> Cuestionario
+CuestionarioDAO ..> Evaluacion
+CuestionarioDAO ..> BloqueCuestionario
+CuestionarioDAO ..> PreguntaAsignada
+CuestionarioDAO ..> RespuestaCandidato
+CuestionarioDAO ..> Resultado
+CuestionarioDAO ..> ResultadoFactor
+CuestionarioDAO ..> ResultadoCompetencia
+
+
+' =========================================================
+' DEPENDENCIAS GESTORES -> DAO 
+' =========================================================
+GestorCandidatos ..> CandidatoDAO : busca/importa
+GestorCandidatos ..> PuestoDAO : valida competencias
+GestorCandidatos ..> CuestionarioDAO : crea evaluacion
+
+GestorCuestionario ..> CuestionarioDAO : persiste respuestas y resultados
+
+GestorReportes ..> CuestionarioDAO : consulta resultados
+GestorReportes ..> PuestoDAO : busca funcion
+
+@enduml

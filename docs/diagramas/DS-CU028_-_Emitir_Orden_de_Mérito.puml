@@ -1,0 +1,142 @@
+@startuml CU028_EmitirOrdenMerito
+title Diagrama de Secuencia - CU028 Emitir Orden de Mérito
+
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam defaultFontName "Consolas"
+skinparam defaultFontSize 12
+skinparam roundcorner 5
+
+actor "Consultor" as CON
+boundary "Pantalla Emitir\nOrden de Mérito" as PANT
+control "GestorReportes" as GR
+participant "estrategia:\nReporteOrdenMerito" as ROM
+participant "PuestoDAO" as PDAO
+participant "CuestionarioDAO" as QDAO
+entity "cuestionario:\nCuestionario" as CUEST
+entity "resultado:\nResultado" as RES
+entity "resComp:\nResultadoCompetencia" as RCOMP
+
+CON -> PANT : seleccionarOpcionOrdenMerito()
+activate PANT
+
+PANT --> CON : presenta pantalla en blanco con criterios de búsqueda (Código, Nombre, Empresa)
+
+alt Consultor presiona "Cancelar" 
+    CON -> PANT : cancelar()
+    PANT --> CON : finaliza el caso de uso
+
+else Consultor ingresa al menos un criterio y presiona "Buscar"
+    CON -> PANT : buscarPuestos(codigo, nombre, empresa)
+    
+    PANT -> GR : buscarPuestosParaReporte(codigo, nombre, empresa)
+    activate GR
+
+    GR -> PDAO : buscar(codigo, nombre, empresa)
+    activate PDAO
+    PDAO --> GR : listaPuestos (List<Puesto>)
+    deactivate PDAO
+
+    GR --> PANT : listaPuestosDTO (List<PuestoDTO>)
+    deactivate GR
+
+    PANT --> CON : presenta grilla de puestos encontrados
+
+    CON -> PANT : seleccionarPuestoYEmitir(puestoDTO)
+
+    PANT -> GR : obtenerEvaluacionesDePuesto(puestoDTO.codigo)
+    activate GR
+
+    GR -> PDAO : obtener(codigoPuesto)
+    activate PDAO
+    PDAO --> GR : puesto (Puesto)
+    deactivate PDAO
+
+    GR -> QDAO : buscarPorPuesto(puesto)
+    activate QDAO
+    QDAO --> GR : listaCuestionarios (List<Cuestionario>)
+    deactivate QDAO
+
+    alt listaCuestionarios vacía
+        GR --> PANT : listaEvaluacionesVacia
+        PANT --> CON : notifica que el puesto no posee evaluaciones y regresa a la grilla
+
+    else existen evaluaciones registradas
+        GR --> PANT : listaEvaluacionesDTO (List<EvaluacionDTO>)
+        deactivate GR
+
+        PANT --> CON : solicita seleccionar evaluación/es o la opción TODAS
+
+        CON -> PANT : confirmarEvaluacionesSeleccionadas(evaluacionesDTO)
+
+        PANT -> GR : generarOrdenMerito(puestoDTO, evaluacionesDTO)
+        activate GR
+
+        create ROM
+        GR -> ROM : <<create>>(puesto, evaluaciones)
+
+        GR -> GR : setEstrategia(estrategia)
+        
+        GR -> GR : emitirReporte()
+        activate GR
+
+        GR -> ROM : recopilarDatos()
+        activate ROM
+
+        ROM -> QDAO : buscarPorPuesto(puesto)
+        activate QDAO
+        QDAO --> ROM : cuestionariosEvaluaciones (List<Cuestionario>)
+        deactivate QDAO
+
+        loop Por cada cuestionario de las evaluaciones seleccionadas
+            ROM -> CUEST : getEstado()
+            activate CUEST
+            CUEST --> ROM : estado (EstadoCuestionario)
+            deactivate CUEST
+
+            alt estado == COMPLETO
+                ROM -> RES : fueAprobado()
+                activate RES
+
+                loop Por cada ResultadoCompetencia del resultado
+                    RES -> RCOMP : superaMinimoRequerido()
+                    activate RCOMP
+                    RCOMP --> RES : superaMinimo: Boolean
+                    deactivate RCOMP
+                end
+
+                RES --> ROM : aprobado: Boolean
+                deactivate RES
+            end
+        end
+
+        ROM -> ROM : ordenarPorPuntaje()
+        deactivate ROM
+
+        GR -> ROM : generarSalida()
+        activate ROM
+        ROM --> GR : reporteGenerado: Object
+        deactivate ROM
+
+        deactivate GR
+
+        GR --> PANT : reporteOrdenMeritoDTO
+        deactivate GR
+
+        PANT --> CON : emite y presenta en pantalla el listado de candidatos por orden de mérito
+
+     
+        CON -> PANT : imprimirReporte()
+
+      
+        PANT -> GR : imprimir(reporteGenerado)
+        activate GR
+        GR --> PANT
+        deactivate GR
+
+       
+        PANT --> CON : finaliza el caso de uso
+
+deactivate PANT
+@enduml

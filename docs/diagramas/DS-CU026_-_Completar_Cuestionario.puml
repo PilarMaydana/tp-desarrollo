@@ -1,0 +1,162 @@
+@startuml CU026_CompletarCuestionario
+title Diagrama de Secuencia - CU026 Completar Cuestionario
+
+skinparam style strictuml
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam defaultFontName "Consolas"
+skinparam defaultFontSize 12
+skinparam roundcorner 5
+
+actor "Candidato" as CAND
+boundary "Pantalla\nCompletar Cuestionario" as PANT
+control "GestorCuestionario" as GQ
+participant "CuestionarioDAO" as QDAO
+entity "cuestionario:\nCuestionario" as CUEST
+entity "bloque:\nBloqueCuestionario" as BLOQ
+entity "resultado:\nResultado" as RES
+entity "resComp:\nResultadoCompetencia" as RCOMP
+entity "resFactor:\nResultadoFactor" as RFACT
+
+CAND -> PANT : ingresarAlCuestionario(candidatoDTO)
+activate PANT
+
+PANT -> GQ : obtenerCuestionarioActual(candidatoDTO)
+activate GQ
+
+GQ -> QDAO : obtenerActivo(candidato)
+activate QDAO
+QDAO --> GQ : cuestionario (Cuestionario)
+deactivate QDAO
+
+GQ -> CUEST : superaTiempoMaximo()
+activate CUEST
+CUEST --> GQ : tiempoSuperado: Boolean
+deactivate CUEST
+
+alt tiempoSuperado == true 
+    alt estado == EN_PROCESO
+        GQ -> CUEST : cambiarEstado(INCOMPLETO, fechaActual)
+    else estado == ACTIVO 
+        GQ -> CUEST : cambiarEstado(SIN_CONTESTAR, fechaActual)
+    end
+
+    GQ -> QDAO : guardarEvaluacion(evaluacion)
+    activate QDAO
+    QDAO --> GQ
+    deactivate QDAO
+
+    GQ --> PANT : errorPlazoVencido
+    PANT --> CAND : notifica vencimiento del plazo, emite alerta auditiva y cierra sesión
+
+else tiempoSuperado == false (Plazo válido)
+
+    alt cuestionario en estado ACTIVO 
+        GQ --> PANT : cuestionarioDTO (estado=ACTIVO)
+        PANT --> CAND : presenta pantalla "Cuestionario - Instrucciones"
+
+        ' --- PASO 2: El candidato lee instrucciones y decide ---
+        alt Candidato presiona "Cancelar" 
+            CAND -> PANT : cancelar()
+            PANT --> CAND : finaliza el caso de uso
+
+        else Candidato lee instrucciones y presiona "Aceptar" 
+            CAND -> PANT : aceptarInstrucciones()
+            PANT -> GQ : iniciarCuestionario(cuestionarioDTO)
+            
+            GQ -> GQ : seleccionarPreguntas(puesto)
+            
+            GQ -> CUEST : armarBloques(preguntasSeleccionadas)
+            activate CUEST
+            CUEST --> GQ : listaBloques (List<BloqueCuestionario>)
+            deactivate CUEST
+
+            ' Registra fechaInicio y pasa a EN_PROCESO
+            GQ -> CUEST : activar()
+
+            GQ -> QDAO : guardarEvaluacion(evaluacion)
+            activate QDAO
+            QDAO --> GQ
+            deactivate QDAO
+
+            GQ --> PANT : primerBloqueDTO (BloqueDTO)
+            PANT --> CAND : presenta primer bloque del cuestionario en wizard 
+        end
+
+    else cuestionario en estado EN_PROCESO 
+        GQ --> PANT : bloquePendienteDTO (BloqueDTO)
+        deactivate GQ
+
+        PANT --> CAND : presenta wizard posicionado en bloque pendiente de respuesta
+    end
+
+    ' Bucle de respuesta de bloques 
+    loop Mientras existan bloques pendientes de respuesta
+        CAND -> PANT : responderPreguntasBloque(respuestasDTO)
+        
+        PANT -> PANT : validarPreguntasRespondidas(respuestasDTO)
+
+        alt faltan respuestas en el bloque 
+            PANT --> CAND : notifica preguntas omitidas, emite alerta auditiva y mantiene el bloque actual
+
+        else bloque respondido por completo
+            PANT -> GQ : responderBloque(cuestionarioDTO, bloqueDTO, listaRespuestasDTO)
+            activate GQ
+
+            GQ -> BLOQ : responder(respuestasCandidato)
+
+            GQ -> QDAO : guardarBloqueRespondido(cuestionario, bloque)
+            activate QDAO
+            QDAO --> GQ
+            deactivate QDAO
+
+            alt existen bloques posteriores en el cuestionario
+                GQ --> PANT : siguienteBloqueDTO (BloqueDTO)
+                PANT --> CAND : presenta siguiente paso del wizard con nuevo bloque de preguntas
+
+            else último bloque completado
+                GQ -> GQ : calcularResultados(cuestionario)
+                activate GQ
+
+                create RES
+                GQ -> RES : <<create>>
+
+                loop Por cada competencia evaluada en el puesto
+                    create RCOMP
+                    GQ -> RCOMP : <<create>>
+
+                    loop Por cada factor de la competencia
+                        create RFACT
+                        GQ -> RFACT : <<create>>
+                        
+                        GQ -> RFACT : calcularTotal(respuestas)
+                        activate RFACT
+                        RFACT --> GQ : totalFactor: Double
+                        deactivate RFACT
+                    end
+
+                    GQ -> RCOMP : calcularTotal()
+                    activate RCOMP
+                    RCOMP --> GQ : totalCompetencia: Double
+                    deactivate RCOMP
+                end
+                deactivate GQ
+
+                GQ -> CUEST : cambiarEstado(COMPLETO, fechaActual)
+                
+                GQ -> QDAO : guardarEvaluacion(evaluacion)
+                activate QDAO
+                QDAO --> GQ
+                deactivate QDAO
+
+                GQ --> PANT : confirmacionCuestionarioCompleto
+                deactivate GQ
+
+                PANT --> CAND : muestra mensaje de cuestionario completado con éxito y finaliza
+            end
+        end
+    end
+end
+
+deactivate PANT
+@enduml

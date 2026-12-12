@@ -61,19 +61,59 @@ git push -u origin feat/mi-feature
 
 > ⚠️ **Nunca pushear directo a `main`.** Todo cambio entra por PR con al menos 1 aprobación.
 
-## Ejecución local y documentación por módulo
+## Ejecución local y documentación
 
-Cada módulo del proyecto cuenta con su propio `README.md` con las instrucciones detalladas para ejecutarse localmente:
+### Inicio rápido
 
-- **Backend (Spring Boot) y Base de Datos (H2 en memoria):** consultar [`api/README.md`](api/README.md) *(cómo levantar la API, consola web de H2, carga automática de `schema.sql` y `seed.sql`, y acceso a Swagger UI)*.
-- **Frontend (Next.js):** consultar [`frontend/capital_humano_consultora/README.md`](frontend/capital_humano_consultora/README.md) *(instalación de dependencias, servidor de desarrollo, build y arquitectura de componentes)*.
-- **Endpoints de ejemplo para probar los CUs:** consultar [`docs/endpoints-cu.md`](docs/endpoints-cu.md) *(ejemplos listos para copiar y pegar con `curl` y JSON usando los datos iniciales de la base de datos)*.
+1. **Base de datos y Backend (Spring Boot + H2 en memoria):**
+   Al iniciar la API desde `api/`, Spring Boot crea automáticamente las tablas y carga los datos iniciales ejecutando `api/src/main/resources/db/schema.sql` y `api/src/main/resources/db/seed.sql`.
+
+   ```bash
+   cd api
+   # En Windows:
+   mvnw.cmd spring-boot:run
+   # En Linux / macOS:
+   ./mvnw spring-boot:run
+   ```
+
+   - **API:** `http://localhost:8080`
+   - **Swagger UI:** `http://localhost:8080/swagger-ui.html`
+   - **Consola H2:** `http://localhost:8080/h2-console` *(JDBC URL: `jdbc:h2:mem:capitalhumano`, usuario: `sa`, sin contraseña)*
+
+2. **Tests unitarios y cobertura (JUnit + Mockito + JaCoCo):**
+
+   ```bash
+   cd api
+   # En Windows:
+   mvnw.cmd test
+   # En Linux / macOS:
+   ./mvnw test
+   ```
+
+   El reporte de cobertura se genera en `api/target/site/jacoco/index.html`.
+
+3. **Frontend (Next.js):**
+
+   ```bash
+   cd frontend/capital_humano_consultora
+   npm install
+   npm run dev
+   ```
+
+   - **Aplicación Web:** `http://localhost:3000`
+
+### Documentación por módulo y artefactos de entrega
+
+- **Backend y BD:** [`api/README.md`](api/README.md) *(detalle de arranque, H2, Swagger y tests)*.
+- **Frontend:** [`frontend/capital_humano_consultora/README.md`](frontend/capital_humano_consultora/README.md) *(arquitectura de componentes, rutas, design tokens y scripts)*.
+- **Endpoints de ejemplo para probar los CUs:** [`docs/endpoints-cu.md`](docs/endpoints-cu.md) *(peticiones `curl` y JSON usando los datos iniciales de `seed.sql`)*.
+- **Diagramas de Diseño de Sistemas:** [`docs/diagramas/`](docs/diagramas/) *(Diagrama de Clases, DER y Diagramas de Secuencia)*.
 
 ## Estructura del proyecto
 
 ```
-├── api/          # Backend (Spring Boot + base H2 en memoria) → ver api/README.md
-├── frontend/     # Frontend (Next.js) → ver frontend/capital_humano_consultora/README.md
-├── docs/         # Documentación del proyecto y endpoints de ejemplo (docs/endpoints-cu.md)
-└── .github/      # Templates de PR y CI
+├── api/            # Backend (Spring Boot + base H2 en memoria) → ver api/README.md
+├── frontend/       # Frontend (Next.js) → ver frontend/capital_humano_consultora/README.md
+├── docs/           # Endpoints de ejemplo (docs/endpoints-cu.md) y diagramas (docs/diagramas/)
+└── .github/        # Templates de PR y CI
 ```
