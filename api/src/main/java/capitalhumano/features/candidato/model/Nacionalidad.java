@@ -9,32 +9,31 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Enumeración que representa las nacionalidades de Latinoamérica admitidas para los candidatos.
- * Permite reconocer de forma indistinta países y gentilicios (femenino y masculino),
- * sin distinguir entre mayúsculas, minúsculas o tildes.
+ * Enumeración que representa los países de Latinoamérica admitidos como nacionalidad para los candidatos.
+ * Reconoce únicamente nombres de países (sin gentilicios), sin distinguir entre mayúsculas, minúsculas o tildes.
  */
 public enum Nacionalidad {
 
-    ARGENTINA("Argentina", "argentina", "argentino"),
-    BOLIVIA("Bolivia", "bolivia", "boliviano", "boliviana"),
-    BRASIL("Brasil", "brasil", "brazil", "brasileño", "brasileña", "brasilero", "brasilera"),
-    CHILE("Chile", "chile", "chileno", "chilena"),
-    COLOMBIA("Colombia", "colombia", "colombiano", "colombiana"),
-    COSTA_RICA("Costa Rica", "costa rica", "costarricense", "costarricence"),
-    CUBA("Cuba", "cuba", "cubano", "cubana"),
-    ECUADOR("Ecuador", "ecuador", "ecuatoriano", "ecuatoriana"),
-    EL_SALVADOR("El Salvador", "el salvador", "salvadoreño", "salvadoreña"),
-    GUATEMALA("Guatemala", "guatemala", "guatemalteco", "guatemalteca"),
-    HONDURAS("Honduras", "honduras", "hondureño", "hondureña"),
-    MEXICO("México", "mexico", "méxico", "mexicano", "mexicana"),
-    NICARAGUA("Nicaragua", "nicaragua", "nicaragüense", "nicaraguense"),
-    PANAMA("Panamá", "panama", "panamá", "panameño", "panameña"),
-    PARAGUAY("Paraguay", "paraguay", "paraguayo", "paraguaya"),
-    PERU("Perú", "peru", "perú", "peruano", "peruana"),
-    PUERTO_RICO("Puerto Rico", "puerto rico", "puertorriqueño", "puertorriqueña"),
-    REPUBLICA_DOMINICANA("República Dominicana", "republica dominicana", "república dominicana", "dominicano", "dominicana"),
-    URUGUAY("Uruguay", "uruguay", "uruguayo", "uruguaya"),
-    VENEZUELA("Venezuela", "venezuela", "venezolano", "venezolana");
+    ARGENTINA("Argentina", "argentina"),
+    BOLIVIA("Bolivia", "bolivia"),
+    BRASIL("Brasil", "brasil", "brazil"),
+    CHILE("Chile", "chile"),
+    COLOMBIA("Colombia", "colombia"),
+    COSTA_RICA("Costa Rica", "costa rica"),
+    CUBA("Cuba", "cuba"),
+    ECUADOR("Ecuador", "ecuador"),
+    EL_SALVADOR("El Salvador", "el salvador"),
+    GUATEMALA("Guatemala", "guatemala"),
+    HONDURAS("Honduras", "honduras"),
+    MEXICO("México", "mexico", "méxico"),
+    NICARAGUA("Nicaragua", "nicaragua"),
+    PANAMA("Panamá", "panama", "panamá"),
+    PARAGUAY("Paraguay", "paraguay"),
+    PERU("Perú", "peru", "perú"),
+    PUERTO_RICO("Puerto Rico", "puerto rico"),
+    REPUBLICA_DOMINICANA("República Dominicana", "republica dominicana", "república dominicana"),
+    URUGUAY("Uruguay", "uruguay"),
+    VENEZUELA("Venezuela", "venezuela");
 
     private final String nombrePais;
     private final Set<String> aliasNormalizados;
@@ -60,7 +59,7 @@ public enum Nacionalidad {
 
     /**
      * Parsea una cadena de texto y retorna la Nacionalidad correspondiente si coincide
-     * con alguno de los países o gentilicios admitidos.
+     * con alguno de los nombres de países latinoamericanos admitidos (sin gentilicios).
      *
      * @param raw texto ingresado
      * @return Optional con la Nacionalidad encontrada o empty si no es válida

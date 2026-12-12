@@ -370,7 +370,7 @@ public class CsvCandidatoParser {
                 errores.add(new DetalleErrorFilaDTO(
                         nroFila,
                         "Nacionalidad",
-                        "Nacionalidad inválida: '" + nacionalidad + "'. Se admiten países o gentilicios de Latinoamérica (ej: Argentina, Argentino/a, Brasil, Chile, Uruguay, etc.)."
+                        "Nacionalidad inválida: '" + nacionalidad + "'. Se admiten únicamente nombres de países de Latinoamérica (ej: Argentina, Brasil, Chile, Uruguay, etc.)."
                 ));
                 filaConError = true;
             } else {
