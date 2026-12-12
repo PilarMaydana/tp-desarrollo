@@ -106,17 +106,6 @@ export const Topbar: React.FC<TopbarProps> = ({ consultorNombre, className = '' 
             <UserProfileBadge user={displayUser} />
 
             <div className="flex items-center gap-2">
-              {/* Notificaciones */}
-              <button
-                type="button"
-                className="p-2 rounded-lg bg-transparent hover:bg-white/10 text-white border border-white/20 transition-colors cursor-pointer relative"
-                aria-label="Notificaciones"
-                title="Notificaciones"
-              >
-                <Icon name="notifications" size={20} />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#D32F2F] rounded-full" />
-              </button>
-
               {/* Salir */}
               <button
                 type="button"
