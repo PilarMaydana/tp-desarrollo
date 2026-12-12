@@ -202,8 +202,8 @@ export const ImportarCandidatosForm: React.FC<ImportarCandidatosFormProps> = ({
         ]}
       />
 
-      {/* Tarjeta principal con borde gris sutil y sombra suave */}
-      <div className="bg-white rounded-2xl md:rounded-3xl border border-gray-200/90 shadow-sm p-6 sm:p-10 md:p-12">
+      {/* Tarjeta principal con borde lila característico y sombra suave */}
+      <div className="bg-white rounded-2xl md:rounded-3xl border border-[#D0BCFF] shadow-xs p-6 sm:p-10 md:p-12">
         {/* Encabezado */}
         <div className="flex flex-col mb-8">
           <h1 className="text-2xl md:text-3xl font-bold text-[#3F2581]">
@@ -420,86 +420,94 @@ export const ImportarCandidatosForm: React.FC<ImportarCandidatosFormProps> = ({
           </div>
         )}
 
-        {/* Bloque de estructura CSV */}
-        <div className="mt-8 p-5 bg-gray-50 rounded-2xl border border-gray-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-            <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+        {/* Bloque de estructura CSV consistente con las tablas del sistema */}
+        <div className="mt-8 overflow-hidden rounded-xl border border-[#D0BCFF] bg-white shadow-xs">
+          <div className="bg-[#EADDFF] px-4 py-3 border-b border-[#D0BCFF] flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-xs sm:text-sm font-bold text-[#3F2581] uppercase tracking-wider flex items-center gap-2">
               <Icon name="table" size={16} className="text-[#3F2581]" />
               Estructura de columnas requerida
             </h4>
             <button
               type="button"
               onClick={handleCopiarEncabezados}
-              className="text-xs text-gray-600 hover:text-[#3F2581] font-semibold flex items-center gap-1 cursor-pointer transition-colors self-start sm:self-auto"
+              className="text-xs text-[#3F2581] hover:text-[#2D1B60] bg-white/80 hover:bg-white px-2.5 py-1 rounded-md border border-[#D0BCFF] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               title="Copiar encabezados al portapapeles"
             >
-              <Icon name={isCopied ? 'check' : 'copy'} size={14} className={isCopied ? 'text-green-600' : 'text-gray-500'} />
+              <Icon name={isCopied ? 'check' : 'copy'} size={14} className={isCopied ? 'text-[#1B8354]' : 'text-[#3F2581]'} />
               <span>{isCopied ? 'Encabezados copiados' : 'Copiar encabezados'}</span>
             </button>
           </div>
 
-          {/* Bloque de código simple y limpio para lectura directa */}
-          <div className="rounded-xl border border-gray-200 bg-white p-3.5 sm:p-4 overflow-x-auto shadow-2xs">
-            <pre className="text-xs text-gray-800 font-mono whitespace-pre select-all">
-              {ENCABEZADOS_REQUERIDOS}
-            </pre>
-          </div>
+          <div className="p-4 sm:p-5 bg-white space-y-3.5">
+            {/* Bloque de encabezados */}
+            <div className="rounded-xl border border-[#D0BCFF] bg-[#FBF9FE] p-3.5 sm:p-4 overflow-x-auto shadow-2xs">
+              <pre className="text-xs text-[#1C1B1F] font-mono whitespace-pre select-all">
+                {ENCABEZADOS_REQUERIDOS}
+              </pre>
+            </div>
 
-          {/* Acordeón colapsado con reglas del CU006 */}
-          <div className="mt-3.5 border-t border-gray-200 pt-3">
-            <button
-              type="button"
-              onClick={() => setIsFormatAccordionOpen((prev) => !prev)}
-              className="w-full flex items-center justify-between text-xs font-semibold text-gray-700 hover:text-[#3F2581] transition-colors py-1 cursor-pointer"
-              aria-expanded={isFormatAccordionOpen}
-            >
-              <span className="flex items-center gap-1.5">
-                <Icon name="help_outline" size={15} className="text-gray-500" />
-                Ver formatos válidos por columna
-              </span>
-              <Icon
-                name="chevron_down"
-                size={16}
-                className={`transition-transform duration-200 ${isFormatAccordionOpen ? 'rotate-180 text-[#3F2581]' : 'text-gray-400'}`}
-              />
-            </button>
+            {/* Acordeón colapsado con reglas breves */}
+            <div className="border-t border-[#D0BCFF]/70 pt-3">
+              <button
+                type="button"
+                onClick={() => setIsFormatAccordionOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between text-xs font-semibold text-[#3F2581] hover:text-[#2D1B60] transition-colors py-1 cursor-pointer"
+                aria-expanded={isFormatAccordionOpen}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Icon name="help_outline" size={15} className="text-[#3F2581]" />
+                  Ver formatos válidos por columna
+                </span>
+                <Icon
+                  name="chevron_down"
+                  size={16}
+                  className={`transition-transform duration-200 text-[#3F2581] ${isFormatAccordionOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
 
-            {isFormatAccordionOpen && (
-              <div className="mt-2.5 p-3.5 bg-white rounded-xl border border-gray-200 text-xs text-gray-600 space-y-2 animate-in fade-in duration-150">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                  <div className="sm:col-span-2 p-2.5 rounded-lg bg-[#F4F0FF] border border-[#D0BCFF]/70 text-[#3F2581]">
-                    <span className="font-bold">Número de candidato automático:</span> No incluya la columna <code className="bg-white px-1.5 py-0.5 rounded font-mono font-semibold">Nro candidato</code> en el CSV. El sistema identifica a cada persona por <span className="font-semibold">Tipo documento + Nro documento</span>, asigna automáticamente un entero correlativo a los candidatos nuevos y conserva el número existente al actualizar.
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Apellido y Nombre:</span> Texto obligatorio en cada columna.
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Tipo documento:</span> Permitidos: <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">DNI</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">LE</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">LC</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">PP</code>.
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Nro documento:</span> Clave única junto con Tipo documento (en <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1 py-0.5 rounded font-mono">DNI/LE/LC</code> solo dígitos; puntos y espacios se quitan automáticamente; en <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1 py-0.5 rounded font-mono">PP</code> alfanumérico sin espacios).
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Fecha de nacimiento:</span> Formato ISO <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">AAAA-MM-DD</code> (ej. 1990-05-14).
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Género:</span> <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">H</code> (Hombre) o <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">M</code> (Mujer).
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Nacionalidad:</span> Países o gentilicios de Latinoamérica (ej: <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Argentina</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Argentino/a</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Brasil</code>, etc.).
-                  </div>
-                  <div>
-                    <span className="font-bold text-gray-800 font-mono">Email:</span> Formato de correo electrónico válido.
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="font-bold text-gray-800 font-mono">Escolaridad:</span> Niveles: <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Primario</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Secundario</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Terciario</code>, <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Universitario</code> (y variantes <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Completo</code> / <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">Incompleto</code>).
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="font-bold text-gray-800 font-mono">Eliminado:</span> Booleano <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">True</code> (baja lógica) o <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">False</code>.
-                  </div>
+              {isFormatAccordionOpen && (
+                <div className="mt-2.5 p-4 bg-white rounded-xl border border-[#D0BCFF] text-xs text-[#333333] animate-in fade-in duration-150">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 list-disc list-inside">
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Apellido y Nombre:</span> Obligatorio en ambas columnas.
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Tipo documento:</span>{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">DNI</code>,{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">LE</code>,{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">LC</code> o{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">PP</code>.
+                    </li>
+                    <li className="sm:col-span-2">
+                      <span className="font-bold text-[#3F2581]">Nro documento:</span> DNI/LE/LC solo dígitos, sin puntos ni espacios; PP alfanumérico, sin espacios.
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Fecha de nacimiento:</span> Formato{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">AAAA-MM-DD</code> (ej. 1990-05-14).
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Género:</span>{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">H</code> (Hombre) o{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">M</code> (Mujer).
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Nacionalidad:</span> Países de Latinoamérica.
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Email:</span> Correo electrónico válido.
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Escolaridad:</span> Primario, Secundario, Terciario o Universitario (Completo/Incompleto).
+                    </li>
+                    <li>
+                      <span className="font-bold text-[#3F2581]">Eliminado:</span>{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">True</code> (baja lógica) o{' '}
+                      <code className="bg-[#EADDFF]/60 text-[#3F2581] px-1.5 py-0.5 rounded font-mono font-medium">False</code>.
+                    </li>
+                  </ul>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 

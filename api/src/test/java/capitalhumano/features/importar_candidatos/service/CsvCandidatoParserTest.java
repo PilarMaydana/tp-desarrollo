@@ -183,12 +183,12 @@ class CsvCandidatoParserTest {
     }
 
     @Test
-    @DisplayName("Debe parsear nacionalidades latinoamericanas (países y gentilicios masc/fem) y variantes de escolaridad")
+    @DisplayName("Debe parsear nombres de países latinoamericanos (sin tildes ni mayúsculas) y variantes de escolaridad")
     void parsear_nacionalidadesYEscolaridad_variantesValidas() {
         String csvContent = HEADER_VALIDO
-                + "PEREZ;JUAN;35123456;DNI;1990-05-14;H;argentino;juan.perez@mail.com;universitario incompleto;False\n"
-                + "SILVA;ANA;38987654;DNI;1995-11-22;M;brasileña;ana.silva@mail.com;Secundario Completo;False\n"
-                + "ROJAS;LUIS;29456789;LE;1982-03-08;H;chileno;luis.rojas@mail.com;primario;False\n"
+                + "PEREZ;JUAN;35123456;DNI;1990-05-14;H;argentina;juan.perez@mail.com;universitario incompleto;False\n"
+                + "SILVA;ANA;38987654;DNI;1995-11-22;M;Brasil;ana.silva@mail.com;Secundario Completo;False\n"
+                + "ROJAS;LUIS;29456789;LE;1982-03-08;H;chile;luis.rojas@mail.com;primario;False\n"
                 + "GARCIA;MARIA;31112233;DNI;1988-07-19;M;MÉXICO;maria.garcia@mail.com;TERCIARIO INCOMPLETO;False\n";
 
         List<FilaCandidatoCsvDTO> resultado = parser.parsear("candidatos_latam.csv", csvContent.getBytes(StandardCharsets.UTF_8));
@@ -208,20 +208,24 @@ class CsvCandidatoParserTest {
     }
 
     @Test
-    @DisplayName("Debe rechazar nacionalidades no latinoamericanas o escolaridades no permitidas")
+    @DisplayName("Debe rechazar gentilicios en Nacionalidad (solo países) y valores no permitidos")
     void parsear_nacionalidadYEscolaridad_invalidas_reportaErrores() {
         String csvContent = HEADER_VALIDO
-                + "MULLER;HANS;35123456;DNI;1990-05-14;H;ALEMANIA;hans@mail.com;DOCTORADO_FANTASMA;False\n";
+                + "MULLER;HANS;35123456;DNI;1990-05-14;H;ALEMANIA;hans@mail.com;DOCTORADO_FANTASMA;False\n"
+                + "GOMEZ;LUCIA;36111222;DNI;1992-01-10;M;ARGENTINO;lucia@mail.com;UNIVERSITARIO;False\n";
 
         assertThatThrownBy(() -> parser.parsear("invalidos.csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(CsvImportacionException.class)
                 .satisfies(ex -> {
                     CsvImportacionException cie = (CsvImportacionException) ex;
                     assertThat(cie.getErrores()).anyMatch(e ->
-                            "Nacionalidad".equals(e.campo()) && e.mensaje().contains("Nacionalidad inválida")
+                            e.fila() == 2 && "Nacionalidad".equals(e.campo()) && e.mensaje().contains("Nacionalidad inválida")
                     );
                     assertThat(cie.getErrores()).anyMatch(e ->
-                            "Escolaridad".equals(e.campo()) && e.mensaje().contains("Nivel de escolaridad inválido")
+                            e.fila() == 2 && "Escolaridad".equals(e.campo()) && e.mensaje().contains("Nivel de escolaridad inválido")
+                    );
+                    assertThat(cie.getErrores()).anyMatch(e ->
+                            e.fila() == 3 && "Nacionalidad".equals(e.campo()) && e.mensaje().contains("Nacionalidad inválida")
                     );
                 });
     }
