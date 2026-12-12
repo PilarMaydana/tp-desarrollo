@@ -20,9 +20,6 @@ function getRoutePrefix(href: string): string {
 
 function isRouteActive(href: string, pathname: string): boolean {
   if (!pathname) return false;
-  if (href.startsWith('/en-desarrollo')) {
-    return pathname === href;
-  }
   const prefix = getRoutePrefix(href);
   if (prefix === '/') {
     return pathname === '/';

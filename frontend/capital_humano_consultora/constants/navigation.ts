@@ -104,14 +104,6 @@ export const NAV_ITEMS: NavItem[] = [
     enabled: true,
     roles: ['CONSULTOR'],
   },
-  {
-    type: 'link',
-    label: 'Reportes',
-    href: ROUTES.CONSULTOR.REPORTES,
-    icon: 'bar_chart',
-    enabled: true,
-    roles: ['CONSULTOR'],
-  },
   // Rutas Candidato
   {
     type: 'link',

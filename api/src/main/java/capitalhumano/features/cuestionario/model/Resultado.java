@@ -42,7 +42,6 @@ public class Resultado {
     @Column(name = "fecha_calculo", nullable = false)
     private LocalDateTime fechaCalculo;
 
-    // TODO definir con el CU de reportes
     @Column(name = "puntaje_obtenido", precision = 10, scale = 2, nullable = false)
     private BigDecimal puntajeObtenido;
 

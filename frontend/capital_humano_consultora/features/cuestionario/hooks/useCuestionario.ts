@@ -307,7 +307,6 @@ export function useCuestionario(rawId: string | number) {
 
   // Botón «Cancelar» en instrucciones (Flujo 2.A) o salida en pantalla final
   const handleSalir = useCallback(() => {
-    // TODO: apuntar a la pantalla de ingreso del candidato cuando exista el CU 01.
     router.push('/');
   }, [router]);
 

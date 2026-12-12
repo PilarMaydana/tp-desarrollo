@@ -103,7 +103,6 @@ export function useGestionarOpcionesRespuesta(
       options.onNavigateSalir();
       return;
     }
-    // TODO: apuntar a la pantalla de inicio cuando exista
     router.push('/');
   }, [options, router]);
 

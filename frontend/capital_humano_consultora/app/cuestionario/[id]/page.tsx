@@ -4,7 +4,6 @@ import React, { Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import { CompletarCuestionarioScreen } from '@/features/cuestionario';
 
-// TODO CU 01: el ingreso real será por tipo de documento, número y clave.
 function CuestionarioContent() {
   const params = useParams<{ id: string }>();
   const rawId = Array.isArray(params?.id) ? params.id[0] : (params?.id ?? '');

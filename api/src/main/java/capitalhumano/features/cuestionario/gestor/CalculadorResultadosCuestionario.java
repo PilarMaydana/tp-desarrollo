@@ -158,7 +158,6 @@ public class CalculadorResultadosCuestionario {
             sumaTotalesCompetencias = sumaTotalesCompetencias.add(totalCompetencia);
         }
 
-        // TODO definir con el CU de reportes
         BigDecimal puntajeObtenido = sumaTotalesCompetencias.divide(
                 BigDecimal.valueOf(resultadosCompetencias.size()),
                 ESCALA,

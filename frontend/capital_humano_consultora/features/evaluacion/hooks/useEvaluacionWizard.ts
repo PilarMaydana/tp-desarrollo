@@ -462,7 +462,6 @@ export function useEvaluacionWizard() {
   // Flujo 9.A.3 - 9.A.4: Al presionar «Aceptar» el caso de uso finaliza y vuelve al inicio
   const handleAceptarModal9A = useCallback(() => {
     resetWizardState();
-    // TODO: apuntar a la pantalla principal cuando exista
     router.push('/');
   }, [resetWizardState, router]);
 
@@ -552,7 +551,6 @@ export function useEvaluacionWizard() {
       return;
     }
     resetWizardState();
-    // TODO: apuntar a la pantalla principal cuando exista
     router.push('/');
   }, [resetWizardState, router]);
 
@@ -601,7 +599,6 @@ export function useEvaluacionWizard() {
   const handleNoExportar = useCallback(() => {
     if (isExportingRef.current) return;
     resetWizardState();
-    // TODO: apuntar a la pantalla principal cuando exista
     router.push('/');
   }, [resetWizardState, router]);
 
@@ -618,7 +615,6 @@ export function useEvaluacionWizard() {
       const { blob, filename } = await evaluacionService.exportarEvaluacionExcel(id);
       dispararDescargaArchivo(blob, filename);
       resetWizardState();
-      // TODO: apuntar a la pantalla principal cuando exista
       router.push('/');
     } catch (err: unknown) {
       setExportError(

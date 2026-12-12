@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@/services/apiClient';
+import { ROUTES } from '@/constants/routes';
 import {
   AltaFactorFormData,
   AltaFactorSchema,
@@ -330,13 +331,13 @@ export function useAltaFactor(options: UseAltaFactorOptions = {}) {
   // Botón «No» del modal: Redirigir a la pantalla anterior / listado
   const handleFinalizar = useCallback(() => {
     setIsSuccessModalOpen(false);
-    const redirectUrl = options.onSuccessRedirect || '/en-desarrollo?modulo=Gestión+de+Factores';
+    const redirectUrl = options.onSuccessRedirect || ROUTES.CONSULTOR.DASHBOARD;
     router.push(redirectUrl);
   }, [options.onSuccessRedirect, router]);
 
   // Botón Cancelar del formulario
   const handleCancelar = useCallback(() => {
-    const redirectUrl = options.onCancelRedirect || '/en-desarrollo?modulo=Gestión+de+Factores';
+    const redirectUrl = options.onCancelRedirect || ROUTES.CONSULTOR.DASHBOARD;
     router.push(redirectUrl);
   }, [options.onCancelRedirect, router]);
 

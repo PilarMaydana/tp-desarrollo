@@ -198,7 +198,6 @@ export function useBuscarPuestosOrdenMerito(
       options.onCancelar();
       return;
     }
-    // TODO: apuntar a la pantalla principal cuando exista
     router.push('/');
   }, [options, router]);
 

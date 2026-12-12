@@ -241,7 +241,7 @@ export function useGestionarPreguntas(options: UseGestionarPreguntasOptions = {}
       router.push(options.onCancelRedirect);
       return;
     }
-    router.push('/en-desarrollo?modulo=Menú+Principal');
+    router.push(ROUTES.CONSULTOR.DASHBOARD);
   }, [options.onCancelRedirect, router]);
 
   return {

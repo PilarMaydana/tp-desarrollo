@@ -1,6 +1,5 @@
 export const ROUTES = {
   HOME: '/',
-  EN_DESARROLLO: '/en-desarrollo',
   AUTH: {
     LOGIN: '/',
   },
@@ -11,7 +10,6 @@ export const ROUTES = {
     EVALUACIONES_NUEVA: '/evaluaciones/nueva',
     COMPETENCIAS: '/competencias',
     COMPETENCIAS_NUEVA: '/competencias/nueva',
-    REPORTES: '/en-desarrollo?modulo=Reportes',
     PREGUNTAS: '/preguntas',
     PREGUNTAS_NUEVO: '/preguntas/nuevo',
     PREGUNTAS_EDITAR: (id: number | string) => `/preguntas/${id}/editar`,
