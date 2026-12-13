@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/Input';
 import { Select, SelectOption } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
 import { ActionToolbar } from '@/components/organisms/ActionToolbar';
 import {
   AlertaErrores,
@@ -324,15 +323,6 @@ export const ModificarPreguntaScreen: React.FC<ModificarPreguntaScreenProps> = (
                     />
                   </NotchedField>
                 </div>
-
-                {escalaSeleccionadaId && !isLoadingEscalaDetalle && (
-                  <div className="flex items-center gap-2 text-xs text-[#3F2581] bg-[#F4F0FF] border border-[#D0BCFF] rounded-lg px-3.5 py-2">
-                    <Icon name="format_list_numbered" size={16} className="shrink-0" />
-                    <span>
-                      Se reemplazaron las opciones con la escala seleccionada. Complete las ponderaciones para que sumen exactamente 10 puntos.
-                    </span>
-                  </div>
-                )}
 
                 <GrillaOpcionesRespuesta
                   opciones={watchedOpciones}
