@@ -218,9 +218,9 @@ class CuestionarioJwtFlowIntegrationTest {
             assertThat(conteoPorCodigo.get("FAC-02")).isGreaterThanOrEqualTo(6);
             assertThat(conteoPorCodigo.get("FAC-03")).isGreaterThanOrEqualTo(6);
             assertThat(conteoPorCodigo.get("FAC-04")).isGreaterThanOrEqualTo(6);
+            assertThat(conteoPorCodigo.get("FAC-05")).isGreaterThanOrEqualTo(6);
             assertThat(conteoPorCodigo.get("FAC-06")).isGreaterThanOrEqualTo(6);
             assertThat(conteoPorCodigo.get("FAC-07")).isEqualTo(2);
-            assertThat(conteoPorCodigo.get("FAC-05")).isEqualTo(1);
             assertThat(conteoPorCodigo.get("FAC-08")).isEqualTo(1);
         });
 

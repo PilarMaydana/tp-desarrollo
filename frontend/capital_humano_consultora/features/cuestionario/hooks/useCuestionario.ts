@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/context/AuthContext';
 import { ApiError, cuestionarioService } from '../services/cuestionarioService';
 import type {
   BackendApiErrorData,
@@ -58,6 +60,7 @@ export function formatearTiempoMMSS(segundosTotales: number): string {
 
 export function useCuestionario(rawId: string | number) {
   const router = useRouter();
+  const { logout } = useAuth();
   const cuestionarioId = useMemo(() => parseCuestionarioId(rawId), [rawId]);
 
   const [fase, setFase] = useState<FaseCuestionario>(() =>
@@ -305,10 +308,16 @@ export function useCuestionario(rawId: string | number) {
     }
   }, [cuestionarioId, aplicarBloqueYTimer]);
 
-  // Botón «Cancelar» en instrucciones (Flujo 2.A) o salida en pantalla final
-  const handleSalir = useCallback(() => {
+  // Botón «Cancelar» en instrucciones (Flujo 2.A): vuelve al portal del candidato
+  const handleCancelar = useCallback(() => {
     router.push('/');
   }, [router]);
+
+  // Botón «Salir» en pantalla final: cierra la sesión y redirige al login
+  const handleSalir = useCallback(() => {
+    logout();
+    router.replace(ROUTES.AUTH.LOGIN);
+  }, [logout, router]);
 
   // Reintento manual solo ante error de conexión / 500 en carga inicial
   const handleReintentarCarga = useCallback(() => {
@@ -570,6 +579,7 @@ export function useCuestionario(rawId: string | number) {
     tiempoAgotado,
     mostrarModalTiempoAgotado,
     handleAceptarInstrucciones,
+    handleCancelar,
     handleSalir,
     handleReintentarCarga,
     handleSeleccionarOpcion,
