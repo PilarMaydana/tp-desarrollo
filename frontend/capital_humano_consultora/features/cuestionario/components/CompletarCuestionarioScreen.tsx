@@ -50,7 +50,7 @@ export const CompletarCuestionarioScreen: React.FC<
         errorPanel={state.errorPanel}
         onDismissError={state.handleDismissErrorPanel}
         onAceptar={state.handleAceptarInstrucciones}
-        onCancelar={state.handleSalir}
+        onCancelar={state.handleCancelar}
       />
     );
   }

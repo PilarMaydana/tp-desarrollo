@@ -165,7 +165,7 @@ export const EstadoCuestionarioScreen: React.FC<EstadoCuestionarioScreenProps> =
   return (
     <section
       role="status"
-      className="w-full max-w-xl mx-auto bg-white rounded-2xl border-2 border-[#A5D6A7] shadow-sm p-8 sm:p-10 flex flex-col items-center text-center gap-5"
+      className="w-full max-w-xl mx-auto bg-white rounded-2xl border-2 border-[#D0BCFF] shadow-sm p-8 sm:p-10 flex flex-col items-center text-center gap-5"
     >
       <div className="w-16 h-16 rounded-full bg-[#E8F5E9] text-[#1B8354] flex items-center justify-center">
         <Icon name="check_circle" size={36} />
@@ -174,7 +174,7 @@ export const EstadoCuestionarioScreen: React.FC<EstadoCuestionarioScreenProps> =
         <h1 className="text-2xl font-bold text-[#3F2581]">
           Cuestionario Finalizado
         </h1>
-        <p className="text-base sm:text-lg font-medium text-[#1B8354] leading-relaxed">
+        <p className="text-base sm:text-lg font-medium text-[#4F378A] leading-relaxed">
           {mensajeFinalizacion || 'El cuestionario ha sido completado con éxito'}
         </p>
         <p className="text-sm text-[#757575] leading-relaxed pt-1">

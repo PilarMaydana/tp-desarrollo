@@ -13,12 +13,14 @@ import capitalhumano.features.evaluacion.dto.PrevisualizarEvaluacionRequestDTO;
 import capitalhumano.features.evaluacion.gestor.ExportadorExcelEvaluacion;
 import capitalhumano.features.evaluacion.model.Evaluacion;
 import capitalhumano.shared.exception.ReglaNegocioException;
+import jakarta.persistence.EntityManager;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
@@ -40,6 +42,12 @@ class EvaluacionIntegrationTest {
 
     @Autowired
     private EvaluacionDAO evaluacionDAO;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     @DisplayName("H2 seed.sql: búsqueda de candidatos 'contiene' case-insensitive")
@@ -67,10 +75,17 @@ class EvaluacionIntegrationTest {
     }
 
     @Test
-    @DisplayName("H2 seed.sql: Flujo 9.A rechaza puesto 2 (ANALISTA QA) informando RESOLUCIÓN DE PROBLEMAS")
+    @DisplayName("H2 seed.sql: puestos 1 y 2 son evaluables por defecto, y Flujo 9.A rechaza si una competencia queda sin factores con al menos 2 preguntas activas")
     void competenciasPuesto_seedData_flujo9A() {
         DetallePuestoEvaluacionDTO puesto1 = gestorCandidatos.obtenerDetallePuesto(1L);
         assertThat(puesto1.competencias()).hasSize(2);
+
+        DetallePuestoEvaluacionDTO puesto2 = gestorCandidatos.obtenerDetallePuesto(2L);
+        assertThat(puesto2.competencias()).hasSize(2);
+
+        // Simula que FAC-05 (RESOLUCIÓN DE PROBLEMAS) queda con solo 1 pregunta activa dentro de esta transacción
+        jdbcTemplate.update("UPDATE pregunta SET eliminado = TRUE WHERE factor_id = 5 AND id <> 11");
+        entityManager.clear();
 
         assertThatThrownBy(() -> gestorCandidatos.obtenerDetallePuesto(2L))
                 .isInstanceOf(ReglaNegocioException.class)

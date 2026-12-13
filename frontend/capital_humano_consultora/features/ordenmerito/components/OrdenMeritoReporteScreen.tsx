@@ -66,28 +66,6 @@ export const OrdenMeritoReporteScreen: React.FC<
         ]}
       />
 
-      {/* Barra superior de acciones fuera del reporte impreso */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-[#D0BCFF] px-5 py-3.5 shadow-xs print:hidden">
-        <Button
-          type="button"
-          variant="ghost"
-          leftIcon="arrow_back"
-          onClick={handleVolver}
-        >
-          Volver
-        </Button>
-
-        <Button
-          type="button"
-          variant="primary"
-          leftIcon="printer"
-          disabled={isLoading || Boolean(error) || !reporte}
-          onClick={handleImprimir}
-        >
-          Imprimir
-        </Button>
-      </div>
-
       {/* Estado de carga */}
       {isLoading && (
         <div
@@ -618,6 +596,27 @@ export const OrdenMeritoReporteScreen: React.FC<
             filas={reporte.activos}
             badgeClassName="bg-purple-50 text-[#3F2581] border-[#D0BCFF]"
           />
+
+          {/* Acciones al pie del reporte (ocultas al imprimir o exportar a PDF) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-[#EADDFF] print:hidden">
+            <Button
+              type="button"
+              variant="ghost"
+              leftIcon="arrow_back"
+              onClick={handleVolver}
+            >
+              Volver
+            </Button>
+
+            <Button
+              type="button"
+              variant="primary"
+              leftIcon="printer"
+              onClick={handleImprimir}
+            >
+              Imprimir
+            </Button>
+          </div>
         </article>
       )}
     </div>
